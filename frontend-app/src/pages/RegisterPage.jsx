@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import axios from "../api/axios";
+import axios, { wakeUpBackend } from "../api/axios";
 import AuthPageShell from "../components/AuthPageShell";
 import AppIcon from "../components/AppIcon";
 import { useLanguage } from "../context/LanguageContext";
@@ -16,6 +16,19 @@ function RegisterPage() {
     const [errorMessage, setErrorMessage] = useState("");
     const [success, setSuccess] = useState(false);
     const [submitting, setSubmitting] = useState(false);
+    const [slowWakeNotice, setSlowWakeNotice] = useState(false);
+
+    useEffect(() => {
+        wakeUpBackend();
+    }, []);
+
+    useEffect(() => {
+        if (!submitting) {
+            return undefined;
+        }
+        const timer = setTimeout(() => setSlowWakeNotice(true), 4000);
+        return () => clearTimeout(timer);
+    }, [submitting]);
 
     const updateField = (event) => {
         setForm((current) => ({ ...current, [event.target.name]: event.target.value }));
@@ -24,16 +37,22 @@ function RegisterPage() {
     const handleSubmit = async (event) => {
         event.preventDefault();
         setSubmitting(true);
+        setSlowWakeNotice(false);
         setErrorMessage("");
         try {
             await axios.post("/auth/register", form);
             setSuccess(true);
         } catch (error) {
-            setErrorMessage(
-                error.response?.data?.message || "We couldn’t create your account. Check your details and try again."
-            );
+            if (!error.response || error.code === "ECONNABORTED") {
+                setErrorMessage("The server is taking longer than expected to wake up. Please wait a few seconds and try again.");
+            } else {
+                setErrorMessage(
+                    error.response?.data?.message || "We couldn’t create your account. Check your details and try again."
+                );
+            }
         } finally {
             setSubmitting(false);
+            setSlowWakeNotice(false);
         }
     };
 
@@ -106,6 +125,11 @@ function RegisterPage() {
                     <small id="register-password-help" className="auth-field-help">
                         {t("Use at least 12 characters.")}
                     </small>
+                    {slowWakeNotice && (
+                        <p className="auth-field-help" role="status">
+                            {t("Waking up the server—this can take up to a minute after inactivity…")}
+                        </p>
+                    )}
                     {errorMessage && <p className="login-error" role="alert">{t(errorMessage)}</p>}
                     <button className="button button-primary login-submit" type="submit" disabled={submitting}>
                         {t(submitting ? "Creating account…" : "Create account")}

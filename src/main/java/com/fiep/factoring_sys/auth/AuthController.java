@@ -8,6 +8,7 @@ import org.springframework.security.core.Authentication;
 import com.fiep.factoring_sys.exception.ResourceNotFoundException;
 
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/auth")
@@ -56,11 +57,20 @@ public class AuthController {
         return new MessageResponse("All accounts granted full ADMIN privileges.");
     }
 
+    @GetMapping("/health")
+    public Map<String, String> health() {
+        return Map.of("status", "ok");
+    }
+
     @PostMapping("/login")
     public LoginResponse login(
             @RequestBody LoginRequest request) {
         User user = authService.authenticate(request);
-        return new LoginResponse(jwtService.generateToken(user.getEmail()));
+        UserProfileResponse profile = new UserProfileResponse(
+                user.getName(),
+                user.getEmail(),
+                user.getRole());
+        return new LoginResponse(jwtService.generateToken(user.getEmail()), profile);
     }
 
     @PostMapping("/password/forgot")

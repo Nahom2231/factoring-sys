@@ -6,19 +6,10 @@ services:
     region: frankfurt
     envVars:
       - key: SPRING_DATASOURCE_URL
-        value: jdbc:postgresql://dpg-dbrqtlrrjlhs73c9bphg-a:5432/factoring_db
+        value: jdbc:postgresql://dpg-dcg3ativcj2c738ef6lg-a:5432/factoring_db_5pia
       - key: SPRING_DATASOURCE_USERNAME
         value: factoring_user
       - key: SPRING_DATASOURCE_PASSWORD
-        fromDatabase:
-          name: factoring-db
-          property: password
+        sync: false
       - key: PORT
         value: 8080
-
-databases:
-  - name: factoring-db
-    databaseName: factoring_db
-    user: factoring_user
-    plan: free
-    region: frankfurt

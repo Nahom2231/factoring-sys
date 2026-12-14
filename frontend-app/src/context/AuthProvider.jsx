@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import AuthContext from "./auth-context";
 import { getCurrentUser } from "../services/authService";
 
@@ -8,9 +8,15 @@ export function AuthProvider({ children }) {
     const [loading, setLoading] = useState(Boolean(localStorage.getItem("token")));
     const [error, setError] = useState("");
     const [refreshKey, setRefreshKey] = useState(0);
+    const preloadedTokenRef = useRef(null);
 
     useEffect(() => {
         if (!token) {
+            return undefined;
+        }
+
+        if (preloadedTokenRef.current === token) {
+            preloadedTokenRef.current = null;
             return undefined;
         }
 
@@ -46,14 +52,22 @@ export function AuthProvider({ children }) {
         return () => controller.abort();
     }, [token, refreshKey]);
 
-    const login = (newToken) => {
+    const login = (newToken, profile = null) => {
         localStorage.setItem("token", newToken);
         setError("");
-        setLoading(true);
+        if (profile) {
+            preloadedTokenRef.current = newToken;
+            setUser(profile);
+            setLoading(false);
+        } else {
+            preloadedTokenRef.current = null;
+            setLoading(true);
+        }
         setToken(newToken);
     };
 
     const logout = () => {
+        preloadedTokenRef.current = null;
         localStorage.removeItem("token");
         setToken(null);
         setUser(null);
@@ -62,6 +76,7 @@ export function AuthProvider({ children }) {
     };
 
     const retryUserLoad = () => {
+        preloadedTokenRef.current = null;
         setLoading(true);
         setRefreshKey((current) => current + 1);
     };

@@ -25,6 +25,23 @@ const resolveBaseURL = () => {
     return configuredBaseURL || "https://factoring-backend-jhdm.onrender.com/api";
 };
 
-export default axios.create({
-    baseURL: resolveBaseURL()
+const api = axios.create({
+    baseURL: resolveBaseURL(),
+    timeout: 70000
 });
+
+let wakeUpPromise = null;
+
+export const wakeUpBackend = () => {
+    if (!wakeUpPromise) {
+        wakeUpPromise = api
+            .get("/auth/health", { timeout: 120000 })
+            .catch(() => {})
+            .finally(() => {
+                wakeUpPromise = null;
+            });
+    }
+    return wakeUpPromise;
+};
+
+export default api;

@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import axios from "../api/axios";
+import axios, { wakeUpBackend } from "../api/axios";
 import AppIcon from "../components/AppIcon";
 import AuthPageShell from "../components/AuthPageShell";
 import { useAuth } from "../context/useAuth";
@@ -14,10 +14,24 @@ function LoginPage() {
     const [password, setPassword] = useState("");
     const [errorMessage, setErrorMessage] = useState("");
     const [submitting, setSubmitting] = useState(false);
+    const [slowWakeNotice, setSlowWakeNotice] = useState(false);
+
+    useEffect(() => {
+        wakeUpBackend();
+    }, []);
+
+    useEffect(() => {
+        if (!submitting) {
+            return undefined;
+        }
+        const timer = setTimeout(() => setSlowWakeNotice(true), 4000);
+        return () => clearTimeout(timer);
+    }, [submitting]);
 
     const handleLogin = async (event) => {
         event.preventDefault();
         setSubmitting(true);
+        setSlowWakeNotice(false);
         setErrorMessage("");
 
         try {
@@ -25,12 +39,19 @@ function LoginPage() {
                 email,
                 password
             });
-            login(response.data.token);
+            login(response.data.token, response.data.user || null);
             navigate("/dashboard", { replace: true });
-        } catch {
-            setErrorMessage("We couldn’t sign you in. Check your email and password.");
+        } catch (error) {
+            if (!error.response || error.code === "ECONNABORTED") {
+                setErrorMessage("The server is taking longer than expected to wake up. Please wait a few seconds and try again.");
+            } else {
+                setErrorMessage(
+                    error.response?.data?.message || "We couldn’t sign you in. Check your email and password."
+                );
+            }
         } finally {
             setSubmitting(false);
+            setSlowWakeNotice(false);
         }
     };
 
@@ -66,6 +87,12 @@ function LoginPage() {
                     onChange={(event) => setPassword(event.target.value)}
                     required
                 />
+
+                {slowWakeNotice && (
+                    <p className="auth-field-help" role="status">
+                        {t("Waking up the server—this can take up to a minute after inactivity…")}
+                    </p>
+                )}
 
                 {errorMessage && (
                     <p className="login-error" role="alert">{t(errorMessage)}</p>
