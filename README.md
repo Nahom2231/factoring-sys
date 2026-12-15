@@ -1,372 +1,201 @@
-# FIEP Factoring & Credit Intelligence
+# FIEP — Factoring Intelligence & Enterprise Platform
 
-[![Spring Boot](https://img.shields.io/badge/Spring_Boot-3.x-6DB33F?style=for-the-badge&logo=spring-boot&logoColor=white)](https://spring.io/projects/spring-boot)
-[![React](https://img.shields.io/badge/React-18-20232a?style=for-the-badge&logo=react&logoColor=61DAFB)](https://react.dev/)
-[![Vite](https://img.shields.io/badge/Vite-5.x-646CFF?style=for-the-badge&logo=vite&logoColor=white)](https://vitejs.dev/)
-[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-316192?style=for-the-badge&logo=postgresql&logoColor=white)](https://www.postgresql.org/)
-[![TailwindCSS](https://img.shields.io/badge/Tailwind_CSS-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white)](https://tailwindcss.com/)
+[![Java 21](https://img.shields.io/badge/Java-21-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white)](https://openjdk.org/)
+[![Spring Boot](https://img.shields.io/badge/Spring_Boot-4.2-6DB33F?style=for-the-badge&logo=spring-boot&logoColor=white)](https://spring.io/projects/spring-boot)
+[![React 19](https://img.shields.io/badge/React-19-20232a?style=for-the-badge&logo=react&logoColor=61DAFB)](https://react.dev/)
+[![Vite 8](https://img.shields.io/badge/Vite-8-646CFF?style=for-the-badge&logo=vite&logoColor=white)](https://vitejs.dev/)
+[![Tailwind CSS 4](https://img.shields.io/badge/Tailwind_CSS-4-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white)](https://tailwindcss.com/)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-18-316192?style=for-the-badge&logo=postgresql&logoColor=white)](https://www.postgresql.org/)
 
-FIEP is a role-based factoring operations application. The React frontend is the
-workspace used by staff; a Spring Boot REST API authenticates users, enforces
-role access, stores operational records in PostgreSQL, and provides the data
-shown by the workspace.
+---
 
-## System Architecture & Operational Workflow
+## 1. Contextual Meaning (What FIEP Is)
+
+**FIEP (Factoring Intelligence & Enterprise Platform)** is a full-stack **freight & invoice factoring operations system** built for financial institutions and factoring teams.
+
+In freight factoring, a transport **Carrier** delivers goods for a corporate **Shipper (Buyer)** and issues an invoice with 30–90 day payment terms. Instead of waiting months to get paid, the Carrier sells that verified invoice to the financier (factor) at a discount—receiving an immediate cash **advance** (e.g., 85% upfront minus a 3% factoring fee), while the financier later collects the full repayment from the Shipper.
+
+FIEP digitizes that entire lifecycle under role-based access control, credit assessment tracking, configurable pricing rules, document/receipt storage, external invoice verification, and audit logging.
+
+---
+
+## 2. Overall Integration & Architecture Flow
 
 ```mermaid
 flowchart TD
-    subgraph UI ["React 18 + Vite Frontend Workspace"]
-        A1["Authentication & Role-Based Views"]
-        A2["Company Business Directory"]
-        A3["Freight Invoice Registration & Verification"]
-        A4["Credit Assessment (BUY / NO_BUY)"]
-        A5["Factoring Deal Calculator (Advance & Fee Rates)"]
-        A6["Payments & Collections Ledger"]
+    U["Users: Admin / Credit / Factoring / Finance"] -->|"HTTPS"| FE
+    EXT["External Partner Systems (X-API-Key)"] -->|"HTTPS JSON"| SEC
+
+    subgraph FE["Frontend Workspace - React 19 + Vite 8 on Vercel"]
+        FE_AUTH["Auth Screens + Pre-Warm Ping (/api/auth/health)"]
+        FE_CTX["AuthProvider (JWT) + LanguageContext (EN / አማ / OM)"]
+        FE_MOD["9 Role-Scoped Modules + CSV Export (Axios 140s Timeout)"]
     end
 
-    subgraph API ["Spring Boot REST API"]
-        B1["Spring Security & Role-Based Auth Filter"]
-        B2["Invoice Verification Integration"]
-        B3["Deal Financing & Net Disbursement Calculation"]
-        B4["Overdue Sweeps & State Tracking"]
-        B5["Audit Logging & API Key Manager"]
+    subgraph SEC["Backend Security Gateway - Spring Boot on Render (Docker)"]
+        F1["PrivateNetworkAccessFilter + CorsConfig (*.vercel.app / localhost)"]
+        F2["JwtAuthenticationFilter (Bearer JWT) & ApiKeyAuthenticationFilter (X-API-Key)"]
+        F3["Method RBAC (@PreAuthorize) + DataInitializer + PricingRuleService Seeder"]
     end
 
-    subgraph DB ["PostgreSQL Database"]
-        C1[("Companies & Invoices")]
-        C2[("Credit Assessments & Factoring Deals")]
-        C3[("Payments, Audit Logs & API Keys")]
+    subgraph BIZ["Core Backend Modules (Spring Boot REST API)"]
+        M1["Companies & Users (/api/companies, /api/auth)"]
+        M2["Invoices & Uploads (/api/invoices) + External Verification Client"]
+        M3["Credit Assessments (/api/credit-assessments: BUY / NO_BUY)"]
+        M4["Pricing Rules & Factoring Deals (/api/pricing-rules, /api/factoring-deals)"]
+        M5["Payments, Receipts & Overdue Sweep (/api/payments)"]
+        M6["Dashboard KPIs, Audit Logs & API Keys (/api/dashboard, /api/audit-logs, /api/api-keys)"]
     end
 
-    UI -->|REST / JSON| API
-    API -->|JPA / Hibernate Persistence| DB
+    subgraph DATA["Persistence, Files & External Services"]
+        DB[("PostgreSQL Database (10 JPA Repositories)")]
+        FS["DocumentStorageService (PDF/PNG/JPEG <= 10 MB)"]
+        EXT_V["External Invoice Verification API (RestClient + API Key)"]
+        MAIL["SMTP Mail / Direct Reset URL Fallback"]
+    end
+
+    FE -->|"REST JSON + Bearer JWT"| SEC
+    SEC --> BIZ
+    M1 --> MAIL
+    M2 --> EXT_V
+    M2 --> FS
+    M5 --> FS
+    BIZ -->|"Hibernate / HikariCP"| DB
 ```
 
-## What the system does
+---
 
-| Module | Purpose |
+## 3. Frontend Architecture (`frontend-app/`)
+
+Hosted on **Vercel** (`factoring-sys.vercel.app`, with SPA routing configured in [`frontend-app/vercel.json`](./frontend-app/vercel.json)):
+
+* **API Client & Cold-Start Resilience (`src/api/axios.js`)**:
+  * Targets `VITE_API_BASE_URL` if set, `/api` via Vite proxy on localhost, or `https://factoring-backend-jhdm.onrender.com/api` in production.
+  * Configured with a `140s` request timeout and `wakeUpBackend()`, which pings `GET /api/auth/health` when opening auth pages or returning to a workspace tab (`MainLayout.jsx`) so Render free-tier containers wake up cleanly.
+* **Authentication & Route Protection (`src/context/AuthProvider.jsx`, `src/routes/AppRoutes.jsx`)**:
+  * Stores the JWT in `localStorage` and reads user profile data directly from `POST /api/auth/login` (falling back to `GET /api/auth/me` on page reload).
+  * `ProtectedPage` guards every workspace route by role, and `Sidebar.jsx` renders only the modules permitted for the signed-in role.
+* **Multilingual Support (`src/context/LanguageContext.jsx`, `src/components/LanguageSwitcher.jsx`)**:
+  * Supports **English (`EN`)**, **Amharic (`አማ`)**, and **Afaan Oromo (`OM`)** on both auth and workspace pages, persisted in `localStorage` (`fiep-language`) without altering stored database values.
+* **Pages & Utilities (`src/pages/`, `src/components/`)**:
+  * Dedicated modules for Dashboard, Companies, Invoices (with dropdown + manual Carrier/Shipper entry and optional company creation), Credit Assessments, Factoring Deals (with Pricing Rules modal and deal details preview), Payments & Collections, Audit Logs, API Keys, User Management, Forgot/Reset Password, dark/light theme toggle, and client-side CSV exports (`CsvExportButton.jsx`).
+
+---
+
+## 4. Backend Architecture (`src/main/java/com/fiep/factoring_sys/`)
+
+Containerized via [`Dockerfile`](./Dockerfile) (Eclipse Temurin Java 21 JRE Alpine with `-Xms128m -Xmx352m -XX:+TieredCompilation -XX:TieredStopAtLevel=1`) and deployed on **Render** (`render.yaml`):
+
+* **Security & Filter Pipeline (`auth/`, `config/`, `apikey/`)**:
+  1. `PrivateNetworkAccessFilter` adds `Access-Control-Allow-Private-Network: true` for Chrome PNA preflight checks.
+  2. `CorsConfig` permits cross-origin requests from `https://*.vercel.app` and `http://localhost:*`.
+  3. `SecurityConfig` configures stateless sessions (`SessionCreationPolicy.STATELESS`), permits `/api/auth/health`, `/login`, `/register`, `/password/forgot`, `/password/reset`, and Swagger docs, and chains:
+     * `JwtAuthenticationFilter` (`Authorization: Bearer <token>`, signed with `JWT_SECRET`)
+     * `ApiKeyAuthenticationFilter` (`X-API-Key` hashed secrets for external integrations)
+  4. Role enforcement via `@PreAuthorize` (`ADMIN`, `CREDIT_ANALYST`, `FACTORING_OFFICER`, `FINANCE_OFFICER`).
+* **Startup Initializers**:
+  * `DataInitializer` seeds/promotes the configured Admin account (`app.bootstrap-admin.*`).
+  * `PricingRuleService` (`@PostConstruct`) seeds 4 default rules (`Standard Freight` 85%/3%, `Prime` 90%/2%, `Spot` 80%/4%, `Accelerated` 92%/3.5%) if empty.
+* **Persistence & External Integrations**:
+  * **PostgreSQL + Spring Data JPA (`10` repositories)** with SQL migrations in [`database/migrations/`](./database/migrations/) (`V2`–`V6`).
+  * **`DocumentStorageService`**: Validates and stores uploaded PDF, JPEG, and PNG documents (max `10 MB`).
+  * **`InvoiceVerificationClient`**: Calls a configured external HTTPS verification service via `RestClient` with an API key header.
+  * **`PasswordResetService`**: Issues single-use 20-minute SHA-256 reset tokens and emails via `JavaMailSender` when SMTP is configured, or returns a direct `resetUrl` fallback.
+
+---
+
+## 5. End-to-End Operational Flow
+
+1. **Pre-Warm & Authenticate**: Opening Login/Register calls `GET /api/auth/health`. Signing in via `POST /api/auth/login` verifies the BCrypt password hash and returns a JWT + user profile (`name`, `email`, `role`). Public registration allows selecting a role; Admin accounts can also be managed in User Management.
+2. **Register Companies (Admin)**: Admins create business records (`FIEP #`, `Legal Name`, `Trade Name`, `Kind`, `TIN`, `Email`, `Phone`, and address) used across downstream modules.
+3. **Register & Verify Invoices**: Staff create freight invoices with `invoiceNumber`, `carrier` (registered company or manual entry), `shipper` (different company, manual entry, or Admin quick-save to Companies), `amount`, `issueDate`, and `dueDate`. Supporting PDFs/images can be uploaded, and `POST /api/invoices/{id}/verify` queries the external verification API (`VERIFIED` / `REJECTED`; editing an invoice resets status to `NOT_CHECKED`).
+4. **Assess Credit (`CREDIT_ANALYST` / `ADMIN`)**: Analysts record a company's credit score, rationale remarks, and `BUY` or `NO_BUY` decision.
+5. **Price & Create Factoring Deals (`FACTORING_OFFICER` / `FINANCE_OFFICER` / `ADMIN`)**: Officers link an invoice, choose a preset Pricing Rule or enter custom `advanceRatePercent` and `feeRatePercent`, calculate `financedAmount`, `fee`, and `netDisbursement` (`financedAmount - fee`), and track deal status (`PENDING` → `APPROVED` → `DISBURSED` → `CLOSED`).
+6. **Collect Payments & Sweep Overdue (`FINANCE_OFFICER` / `ADMIN`)**: Finance records partial or full repayments (`PENDING`, `RECEIVED`, `OVERDUE`) and uploads receipts. The backend caps total `RECEIVED` payments at the deal's `financedAmount`. Clicking **Sweep overdue** (`POST /api/payments/sweep-overdue`) flags `PENDING` payments past their invoice due date as `OVERDUE` and writes an audit log.
+7. **Monitor Dashboard & Audit Trail**: `DashboardPage` shows role-scoped counts and actionable alerts (`invoices-needing-review`, `pending-factoring-deals`, `overdue-payments`); Admins review recorded actions in Audit Logs and issue/revoke `X-API-Key` credentials (30–365 day expiry).
+
+---
+
+## 6. Modules & Role Access
+
+| Module | Allowed Roles | Purpose |
+| --- | --- | --- |
+| **Overview** (`/dashboard`) | All signed-in roles | Role-scoped statistics and "Needs attention" action queue. |
+| **Companies** (`/companies`) | `ADMIN` | Business directory (`FIEP #`, `TIN`, legal/trade names, contact info). |
+| **Invoices** (`/invoices`) | All signed-in roles | Freight invoice intake (Carrier & Shipper), document uploads, external verification. |
+| **Credit Assessments** (`/credit`) | `ADMIN`, `CREDIT_ANALYST` | Company credit scores, analyst remarks, and `BUY` / `NO_BUY` decisions. |
+| **Factoring Deals** (`/factoring`) | `ADMIN`, `FACTORING_OFFICER`, `FINANCE_OFFICER` | Pricing rule calculation, net disbursement, and deal lifecycle stages. |
+| **Payments** (`/payments`) | `ADMIN`, `FINANCE_OFFICER` | Collections ledger, receipt uploads, balance validation, and overdue sweeps. |
+| **Audit Logs** (`/audit`) | `ADMIN` | Traceability log of company changes, API key events, and overdue sweeps. |
+| **API Keys** (`/api-keys`) | `ADMIN` | Issue and revoke role-scoped `X-API-Key` machine credentials. |
+| **User Management** (`/users`) | `ADMIN` | Create accounts and view/manage workspace users. |
+
+---
+
+## 7. API Endpoints Outline
+
+| Controller Base / Route | Methods & Purpose |
 | --- | --- |
-| Overview | Shows a live count of invoices and the other modules available to the signed-in role. |
-| Companies | Admin-managed business directory with FIEP number, trade name, legal name, kind, email, phone, registered address lines, city, state, country, and tax ID. |
-| Invoices | Registers freight invoices with carrier company association, shipper, amount, issue date, due date, uploaded documents, and verification results. |
-| Credit Assessments | Links a company to a credit score, analyst remarks, and a `BUY` or `NO_BUY` decision. |
-| Factoring Deals | Links one invoice to a financing record. A user-entered advance rate and fee rate calculate the financed amount, fee, and estimated net disbursement; the deal then moves through its lifecycle status. |
-| Payments & Collections | Records one or more partial payments for a factoring deal, tracks pending/received/overdue status, receipts, and invoice due dates. The total received cannot exceed the deal's financed amount. A sweep marks pending records overdue after the linked invoice due date. |
-| Audit Logs | Admin view of recorded operational actions such as company and API-key changes and overdue sweeps. It is not yet a complete audit of every CRUD action. |
-| API Keys | Admin tool for issuing and revoking integration keys. A key inherits its selected FIEP role and has an expiration date. |
-| User Management | Admin-only account creation and role assignment. Admin privileges cannot be self-assigned at public registration. |
+| `/api/auth` | `GET /health`, `POST /register`, `POST /login`, `GET /me`, `POST /password/forgot`, `POST /password/reset`, `GET/POST /admin/users` |
+| `/api/dashboard` | `GET /statistics`, `GET /attention` |
+| `/api/companies` | `GET`, `GET /options`, `GET /{id}`, `POST`, `PUT /{id}`, `DELETE /{id}` |
+| `/api/invoices` | `GET`, `POST`, `PUT /{id}`, `DELETE /{id}`, `POST /{id}/upload`, `POST /{id}/verify` |
+| `/api/credit-assessments` | `GET`, `POST`, `PUT /{id}`, `DELETE /{id}` |
+| `/api/pricing-rules` | `GET`, `GET /{id}`, `POST`, `PUT /{id}`, `DELETE /{id}` |
+| `/api/factoring-deals` | `GET`, `POST`, `PUT /{id}`, `DELETE /{id}` |
+| `/api/payments` | `GET`, `GET /collections`, `POST`, `PUT /{id}`, `DELETE /{id}`, `POST /{id}/receipt`, `POST /sweep-overdue` |
+| `/api/audit-logs` | `GET` (Admin governance log entries) |
+| `/api/api-keys` | `GET`, `POST`, `DELETE /{id}` (revoke) |
 
-The invoice-verification action calls a separately configured verification
-service. It does not make an external request until an invoice is verified.
-The service URL and API key are required to use this action; without them the
-backend returns HTTP 503 rather than claiming an invoice was checked.
-Organization-wide pricing rules are not configured; advance and fee rates are
-entered for each deal and should match its approved commercial terms.
+---
 
-Companies, invoices, credit assessments, factoring deals, payments, and audit
-logs can be exported from their pages as CSV. The payment export contains the
-currently filtered rows. Exports are generated in the browser from data already
-loaded for the signed-in user; handle downloaded files according to your
-organization's data-protection rules.
+## 8. Running Locally & Cloud Deployment
 
-## Language
+### Local Development (Windows PowerShell)
 
-The frontend includes English and Amharic (አማርኛ) language selection on both
-the sign-in screens and the signed-in workspace. The choice is saved in the
-browser and remains selected on later visits. User-entered business data and
-API/database values are not modified; the interface translates labels, help
-text, statuses, and common validation or service messages for display.
+* **Prerequisites**: Java 21, PostgreSQL (database `factoring_db`), Node.js 20.19+ / 22.12+.
+* **Backend**:
+  ```powershell
+  $env:SPRING_DATASOURCE_URL = "jdbc:postgresql://localhost:5432/factoring_db"
+  $env:SPRING_DATASOURCE_USERNAME = "postgres"
+  $env:SPRING_DATASOURCE_PASSWORD = "<your-db-password>"
+  $env:JWT_SECRET = "<random-secret-at-least-32-bytes>"
+  .\run-backend.ps1   # or .\mvnw.cmd spring-boot:run
+  ```
+* **Frontend**:
+  ```powershell
+  Set-Location .\frontend-app
+  npm install
+  npm run dev         # Runs at http://localhost:5173
+  ```
+* **Optional Environment Variables**:
+  * `BOOTSTRAP_ADMIN_NAME`, `BOOTSTRAP_ADMIN_EMAIL`, `BOOTSTRAP_ADMIN_PASSWORD` (default admin seeding)
+  * `INVOICE_VERIFICATION_URL`, `INVOICE_VERIFICATION_API_KEY`, `INVOICE_VERIFICATION_API_KEY_HEADER` (external invoice check; returns `503` if unconfigured)
+  * `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_SMTP_AUTH`, `MAIL_SMTP_STARTTLS`, `APP_MAIL_FROM`, `APP_FRONTEND_URL` (SMTP password reset; falls back to direct reset link if SMTP is unset)
+  * `VITE_API_BASE_URL` (override frontend API target)
 
-## Role access
+### Cloud Deployment (Vercel + Render)
 
-| Role | Main access |
-| --- | --- |
-| `ADMIN` | All workspace modules and API-key administration. |
-| `CREDIT_ANALYST` | Dashboard, invoices, and credit assessments. |
-| `FACTORING_OFFICER` | Dashboard, invoices, and factoring deals. |
-| `FINANCE_OFFICER` | Dashboard, invoices, factoring deals, and payments. |
+* **Backend & DB (Render)**: [`render.yaml`](./render.yaml) + [`Dockerfile`](./Dockerfile) deploy the Spring Boot API (`factoring-backend`) connected to managed PostgreSQL (`factoring-db-new`) via `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME`, and `SPRING_DATASOURCE_PASSWORD`.
+* **Frontend (Vercel)**: Deploy with **Root Directory** set to `frontend-app`, Framework **Vite**, and `VITE_API_BASE_URL=https://<your-render-service>.onrender.com/api`.
 
-The frontend hides navigation and protects routes for usability. The backend
-also enforces roles on protected endpoints; frontend visibility alone is not an
-authorization boundary. Admin access is a bypass for role-restricted pages and
-controllers.
-
-## How a workflow moves through the system
-
-1. **Sign in:** The frontend posts credentials to `POST /api/auth/login`. The
-   backend checks the stored password hash and returns a signed JWT. The
-   frontend stores that token locally and sends it as
-   `Authorization: Bearer <token>`.
-2. **Load the workspace:** The frontend requests `GET /api/auth/me` to identify
-   the signed-in user and role, then loads role-scoped dashboard statistics
-   and attention items. The attention queue links invoice review, pending deal
-   review, or overdue collections only when those tasks apply to the user's
-   role.
-   The sidebar and route guards use the returned role. The top header provides
-   a sign-out action on every workspace page; it clears the current login and
-   returns to the sign-in screen.
-3. **Register an account:** Public sign-up creates Credit Analyst, Factoring
-   Officer, or Finance Officer accounts. Only a signed-in Admin can create an
-   Admin account or assign other roles from User Management. Passwords are
-   hashed before storage.
-4. **Recover an account:** The user requests a reset link from the sign-in page.
-   FIEP emails a short-lived, single-use link; only a hash of its random token
-   is stored. The reset form updates the password after validating the token.
-   This requires SMTP configuration as described below.
-5. **Register an invoice:** An invoice contains an invoice number, mandatory
-   carrier company, mandatory shipper, amount, issue date, and due date. The
-   carrier selector loads its choices from `GET /api/companies/options`; if
-   there are no companies, an Admin must add one in the Companies module.
-   Staff may upload the document.
-   `POST /api/invoices/{id}/verify` sends invoice details to the configured
-   verification service and stores `VERIFIED` or `REJECTED`, its message, and
-   check time. Editing invoice details resets verification to `NOT_CHECKED`.
-6. **Assess credit:** A credit analyst creates an assessment for a company with
-   a score, remarks, and decision. The company selector uses the same company
-   options endpoint and explains when an Admin needs to add a company. These
-   records provide review context; the application does not automatically
-   approve a deal based on a score.
-7. **Create a factoring deal:** A factoring/finance officer links an invoice
-   and enters an advance rate and a fee rate. The backend uses the invoice's
-   saved amount to calculate the financed amount and fee (rounded to two
-   decimal places), then derives estimated net disbursement as financed amount
-   minus fee. The fee rate must be below the advance rate so the net amount is
-   positive. The officer also sets the status (`PENDING`, `APPROVED`,
-   `DISBURSED`, or `CLOSED`). The invoice-to-deal relationship is used by the
-   collections view.
-8. **Record collection:** Finance can record multiple partial payments for a
-   factoring deal. Each payment has an amount, status, optional received date,
-   and optional receipt. The sum of payments marked `RECEIVED` cannot exceed
-   the deal's financed amount. The collection view shows the received total and
-   remaining financed balance for the deal, and derives expected date and
-   invoice/company labels from the related invoice. “Sweep overdue” changes
-   pending payments to `OVERDUE` when the invoice due date is earlier than
-   today; it does not change received payments or payments due today.
-9. **Administer and trace:** Admins can manage user accounts, review recorded
-   audit entries, and issue
-   API keys. API-key secrets are displayed only at creation and are stored as
-   hashes. Integrations send the key in the `X-API-Key` header; the assigned
-   role determines what the integration may access. Keys can be revoked and
-   expire within 30–365 days.
-
-## Requirements
-
-- Java 21
-- PostgreSQL
-- Node.js 20.19+ or 22.12+ (required by the Vite version in this project)
-- PowerShell on Windows, or a shell that can run the Maven wrapper and npm
-
-## Configure and run locally (Windows PowerShell)
-
-Open PowerShell in the project root (the directory containing `pom.xml`).
-
-1. **Create a PostgreSQL database**, for example `factoring_db`.
-2. **Set runtime configuration** in the same PowerShell window. Use a private,
-   random JWT secret; do not commit it or share it:
-
-   ```powershell
-   $bytes = New-Object byte[] 48
-   $rng = [System.Security.Cryptography.RandomNumberGenerator]::Create()
-   $rng.GetBytes($bytes)
-   $env:JWT_SECRET = [Convert]::ToBase64String($bytes)
-   $env:SPRING_DATASOURCE_URL = "jdbc:postgresql://localhost:5432/factoring_db"
-   $env:SPRING_DATASOURCE_USERNAME = "postgres"
-   $env:SPRING_DATASOURCE_PASSWORD = "<your-local-database-password>"
-   ```
-
-   `JWT_SECRET` must contain at least 32 UTF-8 bytes. The backend fails fast if
-   it is missing or too short. Automated tests use a test-only key configured
-   on the application-context test; it is not used by the application.
-
-   If you intend to use invoice verification, configure the provider in this
-   same PowerShell window before starting the backend:
-
-   ```powershell
-   $env:INVOICE_VERIFICATION_URL = "https://<provider-host>/<verification-endpoint>"
-   $env:INVOICE_VERIFICATION_API_KEY = "<provider-api-key>"
-   $env:INVOICE_VERIFICATION_API_KEY_HEADER = "X-API-Key"
-   ```
-
-   Replace these placeholders with the values supplied by your provider; never
-   commit a real key. The header defaults to `X-API-Key` but must not be blank.
-   The endpoint must use HTTPS; HTTP is allowed only for localhost development.
-   It must accept the verification request and return JSON containing a boolean
-   `verified` field and an optional `message`. If any required setting is
-   missing, verification returns HTTP 503 rather than reporting a false result.
-   Restart the backend after changing these environment variables.
-
-3. **Start the backend** from the project root with the included launcher:
-
-   ```powershell
-   .\run-backend.ps1
-   ```
-
-   On first launch, this script generates a cryptographically random JWT
-   secret and saves it to your Windows user environment. Later launches reuse
-   the same value, so signing out or restarting the backend does not
-   invalidate tokens by changing the signing key. Do not share or commit the
-   secret. Directly running `.\mvnw.cmd spring-boot:run` still requires
-   `JWT_SECRET` to already be set in that PowerShell process.
-
-   The API listens at `http://localhost:8080`. Hibernate is configured with
-   `ddl-auto=update` for this project; use reviewed migrations rather than this
-   setting for production schema changes. For an existing PostgreSQL database,
-   apply [`database/migrations/V2__allow_multiple_payments_per_deal.sql`](./database/migrations/V2__allow_multiple_payments_per_deal.sql)
-   before recording multiple payments, then apply
-   [`database/migrations/V3__add_factoring_rates.sql`](./database/migrations/V3__add_factoring_rates.sql)
-   before editing or creating deals. V2 removes the old unique constraint on
-   `payments.factoring_deal_id`; V3 adds advance/fee rates and backfills them
-   from existing deal amounts. Hibernate's update mode does not reliably remove
-   the old payment constraint or populate the new rate values.
-
-4. **Start the frontend** in a second PowerShell window:
-
-   ```powershell
-   Set-Location .\frontend-app
-   npm install
-   npm run dev
-   ```
-
-   Open the local URL printed by Vite (normally `http://localhost:5173`).
-   Local `/api` requests are proxied by Vite to the Render backend
-   (`https://factoring-backend-jhdm.onrender.com`), so a local Spring backend
-   does not need to be running. Set `VITE_API_BASE_URL` to override the API
-   target when needed.
-
-The API exposes `POST /api/auth/register` for account creation and
-`POST /api/auth/login` for sign-in. Public registration is limited to the three
-non-admin roles. Admin account creation and user listing require an authenticated
-Admin.
-
-To promote an existing account to Admin in a hosted environment, configure
-`BOOTSTRAP_ADMIN_EMAIL` with that account's exact email. The backend promotes
-that account on startup and preserves its current password. If the account does
-not exist yet, also configure `BOOTSTRAP_ADMIN_PASSWORD` (12–72 UTF-8 bytes) to
-create it. An optional `BOOTSTRAP_ADMIN_NAME` sets the display name. Keep any
-password in the hosting provider's secret environment variables; do not commit
-it to source control.
-
-Password reset requires a configured SMTP service. Set these environment
-variables in the same PowerShell session before starting the backend:
+### Validation Commands
 
 ```powershell
-$env:MAIL_HOST = "<smtp-host>"
-$env:MAIL_PORT = "587"
-$env:MAIL_USERNAME = "<smtp-username>"
-$env:MAIL_PASSWORD = "<smtp-password>"
-$env:MAIL_SMTP_AUTH = "true"
-$env:MAIL_SMTP_STARTTLS = "true"
-$env:APP_MAIL_FROM = "FIEP <no-reply@your-domain.example>"
-$env:APP_FRONTEND_URL = "http://localhost:5173"
-```
-
-Use values supplied by your mail provider and do not commit SMTP credentials.
-Without `MAIL_HOST` and `APP_MAIL_FROM`, the forgot-password endpoint returns
-an explicit service-unavailable response; it does not reveal whether an email
-belongs to an account or claim that an email was sent. Reset links expire after
-20 minutes and can only be used once.
-
-## API outline
-
-All API paths below are relative to `http://localhost:8080`.
-
-| Endpoint | Purpose |
-| --- | --- |
-| `POST /api/auth/register` | Create an account. |
-| `POST /api/auth/login` | Authenticate and receive a JWT. |
-| `GET /api/auth/me` | Return the authenticated account profile. |
-| `POST /api/auth/password/forgot` | Request an email password-reset link (requires SMTP). |
-| `POST /api/auth/password/reset` | Set a new password using a valid reset token. |
-| `/api/auth/admin/users` | Admin-only account creation and account listing. |
-| `GET /api/dashboard/statistics` | Return role-scoped workspace counts. |
-| `GET /api/dashboard/attention` | Return nonzero invoice-review, pending-deal, and overdue-payment counts for the signed-in role. |
-| `/api/companies` | Admin company records; `GET /api/companies/options` returns names/IDs for linked forms. |
-| `/api/invoices` | Invoice create/list/update/delete, document upload, and verification. |
-| `/api/credit-assessments` | Company-linked credit assessment create/list/update/delete. |
-| `/api/factoring-deals` | Invoice-linked financing create/list/update/delete. |
-| `/api/payments` | Payment CRUD and receipt upload. |
-| `GET /api/payments/collections` | Payment/invoice details for the collections table. |
-| `POST /api/payments/sweep-overdue` | Mark pending payments overdue when their linked invoice is past due. |
-| `GET /api/audit-logs` | Admin audit history. |
-| `/api/api-keys` | Admin issue/list/revoke API keys. |
-
-Protected requests use a JWT bearer token, except integrations can instead
-authenticate with `X-API-Key`. The invoice-verification API key is separate:
-it authenticates FIEP to the external verification service, not an integration
-to FIEP.
-
-## Validate the project
-
-Run these from the project root:
-
-```powershell
+# Frontend lint & production build
 Set-Location .\frontend-app
 npm run lint
 npm run build
 
+# Backend compilation & test suite (35 tests)
 Set-Location ..
 .\mvnw.cmd test
 ```
 
-The frontend lint command checks all frontend source. The Maven test command
-compiles the backend and runs the test suite, including payment collection,
-invoice verification, factoring deal, API-key, and application-context tests.
+---
 
-## Manual end-to-end test checklist
+## 9. Important Operational Notes
 
-1. Start PostgreSQL, set the environment variables, and start the backend and
-   frontend. Configure SMTP if testing password recovery. Confirm that the
-   login screen loads and that the API is reachable.
-2. Sign in with a test user. Confirm the dashboard loads and that the sidebar
-   matches the user's assigned role. Attempting a restricted API request as a
-   non-authorized role should return `403`; an unauthenticated request should
-   return `401`.
-3. Create an account through public registration and confirm that choosing
-   `ADMIN` is impossible there. As Admin, create a second Admin through User
-   Management. Test forgot-password email delivery, expiry, single-use reset,
-   and sign-in with the new password.
-4. As Admin, create a company. As a credit analyst, create a credit assessment
-   and select that company; confirm the labeled selector shows the company and
-   its name appears in the assessment list. Check the helper message when no
-   company exists. Confirm the header sign-out button returns to sign-in.
-5. Create an invoice with a due date and company. Upload a document. If the
-   external verification service is configured, verify the invoice and confirm
-   its verification state/message. Edit an invoice and confirm verification
-   resets to `NOT_CHECKED`.
-6. Create a factoring deal for the invoice. Confirm the invoice association and
-   status appear in the deals table.
-7. As a Finance Officer, record a pending payment for the deal. Confirm expected
-   date and invoice details appear in collections. Test “Sweep overdue” with
-   an invoice whose due date is before today; confirm the payment becomes
-   overdue. Record multiple received partial payments with received dates and
-   upload a receipt. Confirm the received total and remaining balance update,
-   and that a payment that would take the total over the financed amount is
-   rejected.
-8. As Admin, create an API key with a non-admin role and a short test lifetime.
-   Copy the secret once, use `X-API-Key` on an endpoint allowed to that role,
-   confirm a restricted endpoint is denied, and revoke the key. Confirm it no
-   longer authenticates.
-9. Review Audit Logs for supported recorded actions. Do not treat the current
-   page as a complete event history for every type of record.
-10. Export CSVs from the invoice, deal, payment, and audit pages. On Payments,
-    apply a search or status filter first and verify that the exported rows
-    match the visible filtered collection.
-
-## Data and current boundaries
-
-- A factoring deal references one invoice; it can have multiple payment
-  records. Only payments marked `RECEIVED` count toward the financed-amount
-  cap; pending and overdue records do not reserve part of that cap.
-- Advance and fee rates are entered on each factoring deal; no organization-
-  wide default pricing rate is configured. Confirm the applicable contract
-  rates before creating a deal.
-- Invoices store a mandatory carrier company, shipper, issue date, and due
-  date, with bidirectional compatibility for legacy queries and services.
-- Credit scores and BUY/NO BUY decisions are recorded for review; no automated
-  credit scoring service or deal-approval rule is configured here.
-- API-key role assignment grants that role's endpoint permissions, not
-  per-endpoint scopes. Keep keys private, use the least-privileged role, and
-  revoke unused keys.
-- Receipt and invoice documents are currently stored by the backend's upload
-  paths. Use safe, managed storage and review upload limits/retention before
-  exposing this application publicly.
+* **Ephemeral Uploads on Free Containers**: Invoice documents and payment receipts are written via `DocumentStorageService` to the container filesystem (`uploads/`). Use persistent object storage (S3/R2) for permanent cloud retention across container restarts.
+* **Multiple Payments Cap**: Only `RECEIVED` payments count toward a deal's `financedAmount` cap; `PENDING` and `OVERDUE` records do not consume the cap.
+* **Render Free Tier**: Free web services sleep after 15 minutes of inactivity (mitigated by `/api/auth/health` pre-warming and `140s` timeout), and Render free PostgreSQL instances expire after 30 days unless upgraded or migrated.
