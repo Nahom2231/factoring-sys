@@ -14,7 +14,6 @@ import ModuleIntro from "../components/ModuleIntro";
 import CsvExportButton from "../components/CsvExportButton";
 import { useLanguage } from "../context/LanguageContext";
 
-const money = (value) => Number(value || 0).toFixed(2);
 const apiErrorMessage = (error, fallback) =>
     error.response?.data?.detail
     || error.response?.data?.message
@@ -33,7 +32,7 @@ const getRuleFeeRate = (rule) =>
     rule?.feeRatePercent ?? rule?.defaultFeeRatePercent ?? 3;
 
 function FactoringDealsPage() {
-    const { t } = useLanguage();
+    const { t, formatMoney } = useLanguage();
 
     const [deals, setDeals] = useState([]);
     const [invoices, setInvoices] = useState([]);
@@ -413,7 +412,7 @@ function FactoringDealsPage() {
 
                                     <label>
                                         {t("Invoice Amount")}
-                                        <input value={selectedInvoiceDetails ? money(invoiceAmount) : ""} readOnly />
+                                        <input value={selectedInvoiceDetails ? formatMoney(invoiceAmount) : ""} readOnly />
                                     </label>
 
                                     <label>
@@ -472,17 +471,17 @@ function FactoringDealsPage() {
 
                                     <label>
                                         {t("Financed Amount")}
-                                        <input value={financedAmount} readOnly />
+                                        <input value={financedAmount ? formatMoney(financedAmount) : ""} readOnly />
                                     </label>
 
                                     <label>
                                         {t("Fee")}
-                                        <input value={fee} readOnly />
+                                        <input value={fee ? formatMoney(fee) : ""} readOnly />
                                     </label>
 
                                     <label>
                                         {t("Estimated net disbursement")}
-                                        <input value={financedAmount && fee ? netDisbursement : ""} readOnly />
+                                        <input value={financedAmount && fee ? formatMoney(netDisbursement) : ""} readOnly />
                                     </label>
 
                                     <label>
@@ -571,12 +570,12 @@ function FactoringDealsPage() {
                                         {deal.pricingRuleName || deal.pricingRule?.name || t("Custom / Manual")}
                                     </span>
                                 </td>
-                                <td>{money(deal.invoiceAmount)}</td>
-                                <td>{money(deal.financedAmount)}</td>
-                                <td>{money(deal.fee)}</td>
+                                <td>{formatMoney(deal.invoiceAmount)}</td>
+                                <td>{formatMoney(deal.financedAmount)}</td>
+                                <td>{formatMoney(deal.fee)}</td>
                                 <td>
                                     <span style={{ fontWeight: 700, color: "var(--accent, #38bdf8)" }}>
-                                        {money(deal.netDisbursement)}
+                                        {formatMoney(deal.netDisbursement)}
                                     </span>
                                 </td>
                                 <td>
@@ -656,23 +655,23 @@ function FactoringDealsPage() {
                             <div className="deal-metric-grid">
                                 <div className="deal-metric-card">
                                     <div className="deal-metric-label">{t("Invoice Amount")}</div>
-                                    <div className="deal-metric-value">{money(viewingDeal.invoiceAmount)} ETB</div>
+                                    <div className="deal-metric-value">{formatMoney(viewingDeal.invoiceAmount)}</div>
                                 </div>
                                 <div className="deal-metric-card">
                                     <div className="deal-metric-label">
                                         {t("Financed Amount")} ({viewingDeal.advanceRatePercent || 0}%)
                                     </div>
-                                    <div className="deal-metric-value">{money(viewingDeal.financedAmount)} ETB</div>
+                                    <div className="deal-metric-value">{formatMoney(viewingDeal.financedAmount)}</div>
                                 </div>
                                 <div className="deal-metric-card">
                                     <div className="deal-metric-label">
                                         {t("Fee")} ({viewingDeal.feeRatePercent || 0}%)
                                     </div>
-                                    <div className="deal-metric-value">{money(viewingDeal.fee)} ETB</div>
+                                    <div className="deal-metric-value">{formatMoney(viewingDeal.fee)}</div>
                                 </div>
                                 <div className="deal-metric-card deal-metric-highlight">
                                     <div className="deal-metric-label">{t("Estimated Net Disbursement")}</div>
-                                    <div className="deal-metric-value">{money(viewingDeal.netDisbursement)} ETB</div>
+                                    <div className="deal-metric-value">{formatMoney(viewingDeal.netDisbursement)}</div>
                                 </div>
                             </div>
 

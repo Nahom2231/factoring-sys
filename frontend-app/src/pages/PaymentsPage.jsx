@@ -15,12 +15,6 @@ import CsvExportButton from "../components/CsvExportButton";
 const messageFrom = (error) =>
     error.response?.data?.message || error.message || "Something went wrong. Please try again.";
 
-const formatAmount = (amount) =>
-    Number(amount || 0).toLocaleString(undefined, {
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2
-    });
-
 const formatDate = (date) => {
     if (!date) return "—";
     return new Date(`${date}T00:00:00`).toLocaleDateString(undefined, {
@@ -31,7 +25,7 @@ const formatDate = (date) => {
 };
 
 function PaymentsPage() {
-    const { t } = useLanguage();
+    const { t, formatMoney } = useLanguage();
     const [payments, setPayments] = useState([]);
     const [deals, setDeals] = useState([]);
     const [search, setSearch] = useState("");
@@ -305,17 +299,17 @@ function PaymentsPage() {
             <div className="payment-summary-grid">
                 <article className="payment-summary-card payment-summary-received">
                     <span className="payment-summary-label">{t("Received")}</span>
-                    <strong>{formatAmount(paymentTotals.received)}</strong>
+                    <strong>{formatMoney(paymentTotals.received)}</strong>
                     <small>{paymentTotals.receivedCount} {t("payments collected")}</small>
                 </article>
                 <article className="payment-summary-card payment-summary-pending">
                     <span className="payment-summary-label">{t("Pending")}</span>
-                    <strong>{formatAmount(paymentTotals.pending)}</strong>
+                    <strong>{formatMoney(paymentTotals.pending)}</strong>
                     <small>{paymentTotals.pendingCount} {t("awaiting collection")}</small>
                 </article>
                 <article className="payment-summary-card payment-summary-overdue">
                     <span className="payment-summary-label">{t("Overdue")}</span>
-                    <strong>{formatAmount(paymentTotals.overdue)}</strong>
+                    <strong>{formatMoney(paymentTotals.overdue)}</strong>
                     <small>{paymentTotals.overdueCount} {t("need follow-up")}</small>
                 </article>
             </div>
@@ -353,13 +347,13 @@ function PaymentsPage() {
                                     <option key={deal.id} value={deal.id}>
                                         {deal.invoice?.invoiceNumber || `Deal ${deal.id.slice(0, 8)}`}
                                         {" · "}
-                                        {formatAmount(deal.invoiceAmount)}
+                                        {formatMoney(deal.invoiceAmount)}
                                     </option>
                                 ))}
                             </select>
                         </label>
                         <label>
-                            {t("Amount")}
+                            {t("Amount")} (ETB)
                             <input
                                 type="number"
                                 min="0.01"
@@ -372,7 +366,7 @@ function PaymentsPage() {
                             />
                             {status === "RECEIVED" && selectedDealDetails && (
                                 <small className="payment-balance-hint">
-                                    {t("Available to receive")}: {formatAmount(remainingForSelectedDeal)}
+                                    {t("Available to receive")}: {formatMoney(remainingForSelectedDeal)}
                                 </small>
                             )}
                         </label>
@@ -477,9 +471,9 @@ function PaymentsPage() {
                                         <strong>{payment.shipperName || "—"}</strong>
                                         <small>{t("Buyer")}: {payment.buyerName || "—"}</small>
                                     </td>
-                                    <td className="payment-amount">{formatAmount(payment.amount)}</td>
-                                    <td>{formatAmount(payment.receivedForDeal)} / {formatAmount(payment.financedAmount)}</td>
-                                    <td className="payment-amount">{formatAmount(payment.remainingBalance)}</td>
+                                    <td className="payment-amount">{formatMoney(payment.amount)}</td>
+                                    <td>{formatMoney(payment.receivedForDeal)} / {formatMoney(payment.financedAmount)}</td>
+                                    <td className="payment-amount">{formatMoney(payment.remainingBalance)}</td>
                                     <td>{formatDate(payment.expectedDate)}</td>
                                     <td>{formatDate(payment.receivedDate)}</td>
                                     <td className={payment.daysLate > 0 ? "payment-late-days" : ""}>

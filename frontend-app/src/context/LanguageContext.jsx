@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
 
-const translations = {
+const amTranslations = {
     "FIEP home": "የFIEP መነሻ",
     "Factoring intelligence": "የፋክተሪንግ መረጃ",
     "FINANCE, IN FOCUS": "ፋይናንስን በግልጽ እይታ",
@@ -14,7 +14,9 @@ const translations = {
     "A smarter view of your working capital.": "የሥራ ካፒታልዎን በብልህነት ይመልከቱ።",
     "English": "English",
     "Amharic": "አማርኛ",
+    "Afaan Oromo": "Afaan Oromoo",
     "Switch language": "ቋንቋ ቀይር",
+    "Switch currency": "ምንዛሬ ቀይር",
     "WELCOME BACK": "እንኳን ደህና መጡ",
     "Sign in to FIEP": "ወደ FIEP ይግቡ",
     "Use your work account to continue to your workspace.": "ወደ የሥራ ቦታዎ ለመቀጠል የሥራ መለያዎን ይጠቀሙ።",
@@ -152,6 +154,9 @@ const translations = {
     "Company updated successfully.": "ድርጅቱ በተሳካ ሁኔታ ተሻሽሏል።",
     "Company deleted successfully.": "ድርጅቱ በተሳካ ሁኔታ ተሰርዟል።",
     "Failed to save company.": "ድርጅቱን ማስቀመጥ አልተቻለም።",
+    "The server took too long to respond while waking up. Please try again.": "ሰርቨሩ በመነሳት ላይ ስለነበረ ምላሹ ዘግይቷል። እባክዎ እንደገና ይሞክሩ።",
+    "The server is taking longer than expected to wake up. Please wait a few seconds and try again.": "ሰርቨሩ በመነሳት ላይ ነው። እባክዎ ጥቂት ሰከንዶች ይጠብቁና እንደገና ይሞክሩ።",
+    "Waking up the server—this can take up to a minute after inactivity…": "ሰርቨሩን በማንቃት ላይ—ከእረፍት በኋላ እስከ አንድ ደቂቃ ሊወስድ ይችላል…",
     "Legal name or Trade name is required": "ሕጋዊ ስም ወይም የንግድ ስም ያስፈልጋል",
     "Select a role": "ሚና ይምረጡ",
     "Required": "ያስፈልጋል",
@@ -176,6 +181,7 @@ const translations = {
     "you@company.com": "you@company.com",
     "Full name": "ሙሉ ስም",
     "Workspace role": "የሥራ ቦታ ሚና",
+    "Administrator (All Privileges)": "አስተዳዳሪ (ሙሉ ፈቃድ)",
     "Credit Analyst": "የብድር ተንታኝ",
     "Factoring Officer": "የፋክተሪንግ ኃላፊ",
     "Finance Officer": "የፋይናንስ ኃላፊ",
@@ -186,6 +192,7 @@ const translations = {
     "Create a work account and choose the role that matches your responsibilities.": "የሥራ መለያ ይፍጠሩና ከኃላፊነትዎ ጋር የሚስማማውን ሚና ይምረጡ።",
     "Your account has been created successfully.": "መለያዎ በተሳካ ሁኔታ ተፈጥሯል።",
     "Go to sign in": "ወደ መግቢያ ይሂዱ",
+    "Use at least 12 characters.": "ቢያንስ 12 ቁምፊዎችን ይጠቀሙ።",
     "Use at least 12 characters. Admin accounts must be created by an existing Admin.": "ቢያንስ 12 ቁምፊዎችን ይጠቀሙ። የአስተዳዳሪ መለያ በነባር አስተዳዳሪ መፈጠር አለበት።",
     "Creating account…": "መለያ በመፍጠር ላይ…",
     "Already have an account?": "አስቀድመው መለያ አለዎት?",
@@ -287,7 +294,6 @@ const translations = {
     "Select a shipper": "ላኪ ድርጅት ይምረጡ",
     "Choose the shipper company.": "የዚህን ደረሰኝ ላኪ ድርጅት ይምረጡ።",
     "Both": "ሁለቱም",
-    "Register Company": "ኩባንያ ይመዝግቡ",
     "New Invoice": "አዲስ ደረሰኝ",
     "New Assessment": "አዲስ ምዘና",
     "New Factoring Deal": "አዲስ የፋክተሪንግ ስምምነት",
@@ -412,6 +418,7 @@ const translations = {
     "No payment records yet. Record a payment to start tracking collections.": "እስካሁን የክፍያ መዝገብ የለም። ክፍያ መከታተል ለመጀመር ክፍያ ይመዝግቡ።",
     "1 payment was marked overdue.": "1 ክፍያ ጊዜው እንዳለፈ ተመዝግቧል።",
     "Saving…": "በማስቀመጥ ላይ…",
+    "Saving...": "በማስቀመጥ ላይ…",
     "Revoke notice": "የመሰረዝ ማስታወቂያ",
     "Invoice is required": "ደረሰኝ ማስገባት ያስፈልጋል",
     "Company is required": "ድርጅት ማስገባት ያስፈልጋል",
@@ -483,53 +490,640 @@ const translations = {
     "Remarks are required": "አስተያየት ማስገባት ያስፈልጋል",
     "Factoring deal deleted successfully.": "የፋክተሪንግ ውሉ በተሳካ ሁኔታ ተሰርዟል።",
     "Deleting…": "በመሰረዝ ላይ…",
+    "Deleting...": "በመሰረዝ ላይ…",
+    "Save Deal": "ውል አስቀምጥ",
+    "Edit Deal": "ውል አርትዕ",
+    "Available to receive": "ለመቀበል ቀሪ ያለው",
+    "Record partial collections against a deal; received totals cannot exceed its financed amount.": "በውሉ ላይ ከፊል ክፍያዎችን ይመዝግቡ፤ የተቀበለው ጠቅላላ መጠን ከተደገፈው መጠን መብለጥ የለበትም።",
+    "Custom user-defined financing rates applied for this deal.": "ለዚህ ውል በተጠቃሚ የተገለጹ ብጁ የፋይናንስ ተመኖች ተግብረዋል።",
     "EN": "EN",
-    "AM": "አማ"
+    "AM": "አማ",
+    "OM": "OM"
 };
+
+const omTranslations = {
+    "FIEP home": "Fuula jalqabaa FIEP",
+    "Factoring intelligence": "Hubannoo Faaktariingii",
+    "FINANCE, IN FOCUS": "FAAYINAANSII, Xiyyeeffannoo keessatti",
+    "Clarity for every step forward.": "Tarkaanfii fuulduraa hundaaf iftoomina.",
+    "Bring your invoices, credit decisions, and factoring operations into one thoughtful workspace.":
+        "Nagaheewwan keessan, murtoo liqii, fi hojiiwwan faaktariingii bakka hojii qindaa'aa tokkotti fidaa.",
+    "WORKSPACE SNAPSHOT": "IBSA BAKKA HOJII",
+    "SYSTEM READY": "SIRNI QOPHII DHA",
+    "Portfolio visibility": "Mul'ina Poortifooliyoo",
+    "Confident decisions": "Murtoo amansiisaa",
+    "A smarter view of your working capital.": "Ilaalcha qaroo kaappitaala hojii keessanii.",
+    "English": "English",
+    "Amharic": "አማርኛ",
+    "Afaan Oromo": "Afaan Oromoo",
+    "Switch language": "Afaan jijjiiri",
+    "Switch currency": "Maallaqa jijjiiri",
+    "WELCOME BACK": "BAGA NAGAAN DEEBITAN",
+    "Sign in to FIEP": "Gara FIEP seenaa",
+    "Use your work account to continue to your workspace.": "Gara bakka hojii keessaniitti itti fufuuf herrega hojii keessan fayyadamaa.",
+    "Work email": "Imeelii hojii",
+    "Password": "Jecha darbii",
+    "Forgot password?": "Jecha darbii dagattanii?",
+    "Enter your password": "Jecha darbii galchaa",
+    "Signing in…": "Seenaa jira…",
+    "Sign in": "Seeni",
+    "New to FIEP?": "FIEP'f haaraa dha?",
+    "Create an account": "Herrega uumi",
+    "Your session is protected with secure authentication.": "Turtii keessan mirkaneessa nageenya qabuun eegama.",
+    "We couldn’t sign you in. Check your email and password.": "Seenuun hin danda'amne. Imeelii fi jecha darbii keessan mirkaneessaa.",
+    "Overview": "Ilaalcha Waliigalaa",
+    "Companies": "Dhaabbilee",
+    "Invoices": "Nagaheewwan",
+    "Credit assessments": "Madaallii Liqii",
+    "Factoring deals": "Waliigaltee Faaktariingii",
+    "Payments": "Kaffaltiiwwan",
+    "Audit logs": "Galmee Odiitii",
+    "API Keys": "Furtuuwwan API",
+    "User management": "Bulchiinsa Fayyadamtootaa",
+    "Workspace": "Bakka Hojii",
+    "Secure workspace": "Bakka hojii nageenya qabu",
+    "FIEP / workspace": "FIEP / bakka hojii",
+    "Main navigation": "Imala ijoo",
+    "Decorative rising activity chart": "Chaartii sochii olka'aa agarsiisu",
+    "New API key": "Furtuu API Haaraa",
+    "Sign out": "Ba'i",
+    "Secure financial operations": "Hojiiwwan faayinaansii nageenya qaban",
+    "FIEP Factoring & Credit Intelligence": "FIEP Faaktariingii fi Hubannoo Liqii",
+    "Switch to light mode": "Gara bifa ifaatti jijjiiri",
+    "Switch to dark mode": "Gara bifa dukkanaatti jijjiiri",
+    "Preparing your secure workspace…": "Bakka hojii keessan qopheessaa jira…",
+    "Unable to verify your account.": "Herrega keessan mirkaneessuun hin danda'amne.",
+    "Retry": "Irra deebi'ii yaali",
+    "ADMIN": "BULCHAA",
+    "CREDIT_ANALYST": "XIINXALAA LIQII",
+    "FACTORING_OFFICER": "QONDAALA FAAKTARIINGII",
+    "FINANCE_OFFICER": "QONDAALA FAAYINAANSII",
+    "ADMINISTRATOR": "BULCHAA",
+    "CREDIT ANALYST": "XIINXALAA LIQII",
+    "FACTORING OFFICER": "QONDAALA FAAKTARIINGII",
+    "FINANCE OFFICER": "QONDAALA FAAYINAANSII",
+    "PENDING": "EEGGACHAA JIRA",
+    "APPROVED": "MIRKANAA'EERA",
+    "DISBURSED": "KAFFALAMEERA",
+    "CLOSED": "CUFAMEERA",
+    "RECEIVED": "FUUDHAMEERA",
+    "OVERDUE": "YEROON DARBE",
+    "ACTIVE": "HOJJETAA JIRA",
+    "REVOKED": "HAQAMEERA",
+    "EXPIRED": "YEROON DARBE",
+    "VERIFIED": "MIRKANAA'EERA",
+    "REJECTED": "DIDAMEERA",
+    "NOT_CHECKED": "HIN SAKATTA'AMNE",
+    "BUY": "BITI",
+    "NO_BUY": "HIN BITIN",
+    "NO BUY": "HIN BITIN",
+    "ALL": "HUNDA",
+    "Never": "Gonkumaa",
+    "Edit": "Gulaali",
+    "Delete": "Haqi",
+    "Actions": "Gochaawwan",
+    "Name": "Maqaa",
+    "Email": "Imeelii",
+    "Role": "Gahee",
+    "Status": "Haala",
+    "User": "Fayyadamaa",
+    "Company": "Dhaabbata",
+    "Remarks": "Yaada",
+    "Amount": "Hanga",
+    "Date": "Guyyaa",
+    "Time": "Sa'aatii",
+    "Action": "Gocha",
+    "Address": "Teessoo",
+    "Phone": "Bilbila",
+    "TIN": "Lakkoofsa Kaffalaa Gibiraa (TIN)",
+    "Email address": "Teessoo imeelii",
+    "Select company": "Dhaabbata filadhu",
+    "Select invoice": "Nagahee filadhu",
+    "Select factoring deal": "Waliigaltee faaktariingii filadhu",
+    "Loading…": "Fe'aa jira…",
+    "Loading companies…": "Dhaabbilee fe'aa jira…",
+    "Loading invoices…": "Nagaheewwan fe'aa jira…",
+    "Loading accounts…": "Herregoota fe'aa jira…",
+    "No accounts found.": "Herregni tokkollee hin argamne.",
+    "No audit logs found.": "Galmeen odiitii hin argamne.",
+    "No statistics to show yet": "Istaatistiksiin agarsiifamu hin jiru",
+    "Try again": "Irra deebi'ii yaali",
+    "Save": "Olkaa'i",
+    "Cancel": "Haqi",
+    "Create": "Uumi",
+    "Update": "Haaromsi",
+    "Add": "Dabali",
+    "Search": "Barbaadi",
+    "Filter": "Cali",
+    "Download": "Buusi",
+    "Upload": "Ol-kaa'i",
+    "Receipt": "Nagahee kaffaltii",
+    "Invoice": "Nagahee",
+    "Buyer": "Bitaa",
+    "Due date": "Guyyaa kaffaltii",
+    "Invoice Number": "Lakkoofsa Nagahee",
+    "Invoice Amount": "Hanga Nagahee",
+    "Financed Amount": "Hanga Maallaqa Deggerame",
+    "Fee": "Kaffaltii Tajaajilaa",
+    "Company Name": "Maqaa Dhaabbataa",
+    "FIEP Number": "Lakkoofsa FIEP",
+    "FIEP #": "Lakkoofsa FIEP",
+    "Legal Name": "Maqaa Seeraa",
+    "Trade Name": "Maqaa Daldalaa",
+    "Kind": "Gosa",
+    "Address Line 1": "Teessoo Sarara 1",
+    "Address Line 2": "Teessoo Sarara 2",
+    "City": "Magaalaa",
+    "State": "Naannoo",
+    "State / Region": "Naannoo / Godina",
+    "Country": "Biyya",
+    "Register Company": "Dhaabbata Galmeessi",
+    "Edit Company": "Dhaabbata Gulaali",
+    "Cancel Edit": "Gulaallii Dhiisi",
+    "Clear Form": "Unka Qulqulleessi",
+    "Search companies...": "Dhaabbilee barbaadi...",
+    "Business Identity": "Eenyummaa Daldalaa",
+    "Contact & Location": "Teessoo fi Qunnamtii",
+    "Private Limited Company (PLC)": "Dhaabbata Itti Gaafatamummaan Murtaa'e (PLC)",
+    "Share Company (SC)": "Waldaa Aksiyoonaa (SC)",
+    "Sole Proprietorship": "Daldala Dhuunfaa",
+    "Corporation": "Koorporeeshinii",
+    "Partnership": "Shariikummaa",
+    "Other": "Kan biraa",
+    "Select Kind": "Gosa Filadhu",
+    "Company registered successfully.": "Dhaabbanni milkaa'inaan galmaa'eera.",
+    "Company updated successfully.": "Dhaabbanni milkaa'inaan haaromfameera.",
+    "Company deleted successfully.": "Dhaabbanni milkaa'inaan haqameera.",
+    "Failed to save company.": "Dhaabbata olkaa'uun hin danda'amne.",
+    "The server took too long to respond while waking up. Please try again.": "Sarvarri ka'aa waan tureef deebiin tureera. Mee irra deebi'aa yaalaa.",
+    "The server is taking longer than expected to wake up. Please wait a few seconds and try again.": "Sarvarri ka'aa jira. Sekondii muraasa eegaa irra deebi'aa yaalaa.",
+    "Waking up the server—this can take up to a minute after inactivity…": "Sarvara kakaasaa jira—boqonnaa booda hanga daqiiqaa tokkoo fudhachuu danda'a…",
+    "Legal name or Trade name is required": "Maqaan seeraa ykn maqaan daldalaa barbaachisaa dha",
+    "Select a role": "Gahee filadhu",
+    "Required": "Barbaachisaa",
+    "Optional": "Dirqama miti",
+    "Create account": "Herrega uumi",
+    "Update Company": "Dhaabbata Haaromsi",
+    "Add Company": "Dhaabbata Dabali",
+    "Update Invoice": "Nagahee Haaromsi",
+    "Add Invoice": "Nagahee Dabali",
+    "Update Deal": "Waliigaltee Haaromsi",
+    "Add Deal": "Waliigaltee Dabali",
+    "Update Assessment": "Madaallii Haaromsi",
+    "Add Assessment": "Madaallii Dabali",
+    "Payment recorded.": "Kaffaltiin galmaa'eera.",
+    "Payment updated.": "Kaffaltiin haaromfameera.",
+    "Payment deleted.": "Kaffaltiin haqameera.",
+    "Choose a receipt file before uploading.": "Ol-kaa'uun dura faayila nagahee kaffaltii filadhaa.",
+    "Something went wrong. Please try again.": "Dogoggorri uumameera. Irra deebi'aa yaalaa.",
+    "Could not load user accounts.": "Herregoota fayyadamaa fe'uun hin danda'amne.",
+    "Could not create the user account.": "Herrega fayyadamaa uumuun hin danda'amne.",
+    "User account created.": "Herregni fayyadamaa uumameera.",
+    "you@company.com": "you@company.com",
+    "Full name": "Maqaa guutuu",
+    "Workspace role": "Gahee bakka hojii",
+    "Administrator (All Privileges)": "Bulchaa (Mirga Guutuu)",
+    "Credit Analyst": "Xiinxalaa Liqii",
+    "Factoring Officer": "Qondaala Faaktariingii",
+    "Finance Officer": "Qondaala Faayinaansii",
+    "Admin": "Bulchaa",
+    "Account created": "Herregni uumameera",
+    "Create your account": "Herrega keessan uumaa",
+    "Your account is ready. Sign in to continue to FIEP.": "Herregni keessan qophii dha. Gara FIEP seenaa itti fufaa.",
+    "Create a work account and choose the role that matches your responsibilities.": "Herrega hojii uumaa gahee itti gaafatamummaa keessan wajjin walsimu filadhaa.",
+    "Your account has been created successfully.": "Herregni keessan milkaa'inaan uumameera.",
+    "Go to sign in": "Gara seensaa deemi",
+    "Use at least 12 characters.": "Yoo xiqqaate arfiiwwan 12 fayyadamaa.",
+    "Use at least 12 characters. Admin accounts must be created by an existing Admin.": "Yoo xiqqaate arfiiwwan 12 fayyadamaa. Herregni Bulchaa bulchaa jiruun uumamuu qaba.",
+    "Creating account…": "Herrega uumaa jira…",
+    "Already have an account?": "Kanaan dura herrega qabduu?",
+    "Forgot your password?": "Jecha darbii dagattanii?",
+    "Enter the email address associated with your account. If it exists, we’ll send a secure reset link.": "Imeelii herrega keessan waliin walqabatu galchaa. Yoo jiraate geessituu haaromsaa nageenya qabu ni ergina.",
+    "ACCOUNT RECOVERY": "DEEBII HERREGAA",
+    "Sending…": "Ergaa jira…",
+    "Send reset link": "Geessituu haaromsaa ergi",
+    "Remembered it?": "Yaadattanii?",
+    "Back to sign in": "Gara seensaatti deebi'i",
+    "SECURE YOUR ACCOUNT": "HERREGA KEESSAN EEGAA",
+    "Set a new password": "Jecha darbii haaraa qopheessaa",
+    "Choose a new password to regain access to your FIEP account.": "Gara herrega FIEP keessaniitti deebi'uuf jecha darbii haaraa filadhaa.",
+    "This reset link is missing its token.": "Geessituun haaromsaa kun tookinii hin qabu.",
+    "Request a new reset link": "Geessituu haaromsaa haaraa gaafadhu",
+    "Return to sign in": "Gara seensaatti deebi'i",
+    "New password": "Jecha darbii haaraa",
+    "Confirm new password": "Jecha darbii haaraa mirkaneessi",
+    "Updating password…": "Jecha darbii haaromsaa jira…",
+    "Update password": "Jecha darbii haaromsi",
+    "The passwords do not match.": "Jechootni darbii wal hin siman.",
+    "The reset link is invalid or expired. Request a new one.": "Geessituun haaromsaa sirrii miti ykn yeroon isaa darbeera. Haaraa gaafadhaa.",
+    "Password reset is temporarily unavailable. Please contact your administrator.": "Haaromsi jecha darbii yeroof hin argamu. Bulchaa qunnamaa.",
+    "GET STARTED": "EEGALI",
+    "We couldn’t create your account. Check your details and try again.": "Herrega keessan uumuun hin danda'amne. Odeeffannoo mirkaneessaa irra deebi'aa yaalaa.",
+    "Invoices tracked": "Nagaheewwan hordofaman",
+    "Across your workspace": "Bakka hojii keessan keessatti",
+    "Registered businesses": "Dhaabbilee galmaa'an",
+    "Completed assessments": "Madaalliiwwan xumuraman",
+    "Deals in your portfolio": "Waliigalteewwan poortifooliyoo keessan",
+    "Recorded transactions": "Daldalawwan galmaa'an",
+    "Your session has expired. Please sign in again.": "Yeroon turtii keessanii xumurameera. Irra deebi'aa seenaa.",
+    "We couldn’t load your dashboard statistics.": "Istaatistiksii daashboordii fe'uun hin danda'amne.",
+    "YOUR FINANCIAL WORKSPACE": "BAKKA HOJII FAAYINAANSII KEESSANII",
+    "Good to see you": "Baga nagaan dhuftan",
+    "there": "akkam",
+    "A clear view of your factoring operations, credit activity, and the work that matters today.": "Ilaalcha ifaa hojiiwwan faaktariingii, sochii liqii, fi hojiiwwan har'a barbaachisoo ta'anii.",
+    "AT A GLANCE": "ILAALCHA TOKKOON",
+    "NEXT ACTIONS": "GOCHAAWWAN ITTI AANAN",
+    "Your workspace statistics": "Istaatistiksii bakka hojii keessanii",
+    "Live overview": "Ilaalcha kallattii",
+    "Needs attention": "Xiyyeeffannoo barbaadu",
+    "Loading attention items…": "Wantoota xiyyeeffannoo barbaadan fe'aa jira…",
+    "Action items are temporarily unavailable": "Gochaawwan yeroof hin argaman",
+    "We couldn’t load your attention items.": "Wantoota xiyyeeffannoo barbaadan fe'uun hin danda'amne.",
+    "No outstanding items": "Wantoonni hafan hin jiran",
+    "Your role-scoped action queue is clear.": "Tarreen hojii gahee keessanii qulqulluu dha.",
+    "Invoices needing review": "Nagaheewwan gulaallii barbaadan",
+    "Verify new or rejected invoices before they move forward.": "Nagaheewwan haaraa ykn didaman utuu hin darbin dura mirkaneessaa.",
+    "Factoring deals awaiting review": "Waliigalteewwan faaktariingii ilaalamuu eegaa jiran",
+    "Review pending deals and update their status.": "Waliigalteewwan eegaa jiran ilaalaa haala isaanii haaromsaa.",
+    "Overdue collections": "Kaffaltiiwwan yeroon darbe",
+    "Follow up on payments past their invoice due date.": "Kaffaltiiwwan guyyaan nagahee isaanii darbe hordofaa.",
+    "Open module": "Mooduulii bani",
+    "Statistics are temporarily unavailable": "Istaatistiksiin yeroof hin argamu",
+    "Once your workspace has activity, the overview will appear here.": "Yommuu bakki hojii keessanii sochii qabaatu ilaalchi waliigalaa asitti mul'ata.",
+    "Built around your role": "Gahee keessan bu'uura godhachuun ijaarame",
+    "Statistics and navigation are tailored to your assigned workspace permissions.": "Istaatistiksiin fi imalli hayyama bakka hojii keessan wajjin kan walsimu dha.",
+    "No companies found.": "Dhaabbanni tokkollee hin argamne.",
+    "No invoices found.": "Nagaheen tokkollee hin argamne.",
+    "No credit assessments found.": "Madaalliin liqii hin argamne.",
+    "No factoring deals found.": "Waliigalteen faaktariingii hin argamne.",
+    "Advance rate (%)": "Reetii dursaa (%)",
+    "Fee rate (%)": "Reetii tajaajilaa (%)",
+    "Estimated net disbursement": "Kaffaltii qulqulluu tilmaamame",
+    "Net Disbursement": "Kaffaltii Qulqulluu",
+    "Export CSV": "CSV Baasi",
+    "Received total": "Ida'ama fuudhame",
+    "Remaining balance": "Hafe kan kaffalamu",
+    "Expected date": "Guyyaa eegamu",
+    "Enter both the advance rate and the fee rate.": "Reetii dursaa fi reetii tajaajilaa lamaan galchaa.",
+    "Could not load factoring data.": "Odeeffannoo faaktariingii fe'uun hin danda'amne.",
+    "Could not load factoring deals.": "Waliigalteewwan faaktariingii fe'uun hin danda'amne.",
+    "Could not save the factoring deal.": "Waliigaltee faaktariingii olkaa'uun hin danda'amne.",
+    "Could not delete the factoring deal.": "Waliigaltee faaktariingii haquun hin danda'amne.",
+    "Delete this factoring deal?": "Waliigaltee faaktariingii kana haqtaa?",
+    "Link an invoice to a financing decision. Enter an advance rate and fee rate to calculate the financed amount, fee, and estimated net disbursement.": "Nagahee murtoo faayinaansii waliin walqabsiisaa. Hanga maallaqa deggeramuu, kaffaltii tajaajilaa, fi kaffaltii qulqulluu shallaguuf reetii dursaa fi tajaajilaa galchaa.",
+    "BUSINESS DIRECTORY": "GALMEE DHAABBILEE",
+    "Manage the businesses whose invoices and credit activity are handled in FIEP. Company records provide the identity and contact details used across the workflow.": "Dhaabbilee nagaheewwanii fi sochiin liqii isaanii FIEP keessatti hoogganaman bulchaa.",
+    "RISK REVIEW": "ILAALCHA BALAA",
+    "Credit Assessments": "Madaalliiwwan Liqii",
+    "Record a company’s credit score, analyst rationale, and BUY or NO BUY decision. Assessments give factoring teams a documented risk signal to review alongside invoice and deal details.": "Qabxii liqii dhaabbataa, sababa xiinxalaa fi murtoo BITI ykn HIN BITIN galmeessaa.",
+    "Select a company": "Dhaabbata filadhu",
+    "No companies available. Ask an Admin to add a company before creating an assessment.": "Dhaabbanni hin jiru. Madaallii uumuun dura Bulchaan dhaabbata akka dabalu gaafadhaa.",
+    "Select the company this credit assessment reviews.": "Dhaabbata madaalliin liqii kun ilaalu filadhaa.",
+    "Score": "Qabxii",
+    "Select Decision": "Murtoo Filadhu",
+    "Decision": "Murtoo",
+    "Company options could not be loaded.": "Filannoowwan dhaabbataa fe'uun hin danda'amne.",
+    "Select a company for this credit assessment.": "Madaallii liqii kanaaf dhaabbata filadhaa.",
+    "DOCUMENT INTAKE": "GALMEESSA SANADAA",
+    "Register invoices with their buyer, amount, due date, and optional company link. Upload supporting documents and run the configured invoice verification before moving work into factoring.": "Nagaheewwan bitaa, hanga maallaqaa fi guyyaa kaffaltii waliin galmeessaa.",
+    "Register invoices with their carrier, shipper, amount, issue date, and due date. Upload supporting documents and run the configured invoice verification before moving work into factoring.": "Nagaheewwan geejjibaa, ergaa, hanga maallaqaa, guyyaa kennamaa fi guyyaa kaffaltii waliin galmeessaa. Sanadoota deggersaa ol-kaa'aa mirkaneessa gaggeessaa.",
+    "Carrier": "Geejjibaa",
+    "Carrier (required)": "Geejjibaa (barbaachisaa)",
+    "Select a carrier": "Geejjibaa filadhu",
+    "Shipper": "Ergaa",
+    "Shipper (required)": "Ergaa (barbaachisaa)",
+    "Select a shipper": "Ergaa filadhu",
+    "Choose the shipper company.": "Dhaabbata ergaa kanaa filadhaa.",
+    "Both": "Lamaanuu",
+    "New Invoice": "Nagahee Haaraa",
+    "New Assessment": "Madaallii Haaraa",
+    "New Factoring Deal": "Waliigaltee Haaraa",
+    "Record Assessment": "Madaallii Galmeessi",
+    "Shipper Name": "Maqaa Ergaa",
+    "Issue Date": "Guyyaa Kenname",
+    "Carrier is required": "Geejjibaan barbaachisaa dha",
+    "Shipper is required": "Ergaan barbaachisaa dha",
+    "Issue date is required": "Guyyaan kenname barbaachisaa dha",
+    "No carriers available. An Admin can add companies in the Companies module.": "Geejjibaan hin jiru. Bulchaan dhaabbilee keessatti dabaluu danda'a.",
+    "Choose the carrier company issuing this invoice.": "Dhaabbata geejjibaa nagahee kana baase filadhaa.",
+    "Buyer Name": "Maqaa Bitaa",
+    "Company (optional)": "Dhaabbata (dirqama miti)",
+    "No company selected": "Dhaabbanni hin filatamne",
+    "No companies available. An Admin can add companies in the Companies module.": "Dhaabbanni hin jiru. Bulchaan mooduulii Dhaabbilee keessatti dabaluu danda'a.",
+    "Choose a company to associate with this invoice, or leave it unlinked.": "Dhaabbata nagahee kana waliin walqabsiiftan filadhaa.",
+    "Due Date": "Guyyaa Kaffaltii",
+    "Verification": "Mirkaneessa",
+    "Please select a file first.": "Dura faayila filadhaa.",
+    "Invoice uploaded successfully.": "Nagaheen milkaa'inaan ol-kaa'ameera.",
+    "Verify": "Mirkaneessi",
+    "Invoice verification is not configured. Set INVOICE_VERIFICATION_URL and INVOICE_VERIFICATION_API_KEY, and ensure INVOICE_VERIFICATION_API_KEY_HEADER is not blank.": "Mirkaneessi nagahee hin qindaa'ine.",
+    "Invoice verification service returned an invalid response.": "Tajaajilli mirkaneessa nagahee deebii sirrii hin taane deebise.",
+    "Invoice verification service returned a message that is too long.": "Tajaajilli mirkaneessaa ergaa baay'ee dheeraa deebise.",
+    "Invoice verification service could not be reached or returned an error.": "Tajaajila mirkaneessaa argachuun hin danda'amne.",
+    "Upload failed.": "Ol-kaa'uun hin milkoofne.",
+    "Invoice verification failed.": "Mirkaneessi nagahee hin milkoofne.",
+    "FINANCING WORKFLOW": "ADEEMSA FAAYINAANSII",
+    "Factoring Deals": "Waliigalteewwan Faaktariingii",
+    "Link an invoice to a financing decision, record the invoice and financed amounts with the fee, and track the deal through pending, approved, disbursed, and closed stages.": "Nagahee murtoo faayinaansii waliin walqabsiisaa, hanga maallaqaa galmeessaa sadarkaa eeggachuu irraa hanga cufamuutti hordofaa.",
+    "Select Invoice": "Nagahee Filadhu",
+    "Select an invoice for this factoring deal.": "Waliigaltee kanaaf nagahee filadhaa.",
+    "ADMIN GOVERNANCE": "BULCHIINSA BULCHAA",
+    "Review recorded administrative actions, the account that performed them, and when they occurred. Use this history to support operational oversight and traceability.": "Gochaawwan bulchiinsaa galmaa'an, eenyu akka hojjetee fi yoom akka ta'e ilaalaa.",
+    "Loading audit logs...": "Galmee odiitii fe'aa jira…",
+    "The audit logs response was not a list.": "Deebiin galmee odiitii tarree hin turre.",
+    "Your session has expired or you are not signed in. Please sign in again.": "Yeroon turtii keessanii darbeera ykn hin seenne. Irra deebi'aa seenaa.",
+    "You do not have permission to view audit logs. An administrator role is required.": "Galmee odiitii ilaaluuf hayyama hin qabdan. Gaheen bulchaa barbaachisaa dha.",
+    "Unable to load audit logs. Please try again.": "Galmee odiitii fe'uun hin danda'amne.",
+    "ADMINISTRATION": "BULCHIINSA",
+    "Create accounts and assign workspace roles. Admin privileges can only be granted by an existing Admin.": "Herregoota uumaa gahee bakka hojii kennaa.",
+    "At least 12 characters. Share it securely; the user can reset it by email.": "Yoo xiqqaate arfiiwwan 12. Nageenyaan qoodaa.",
+    "Creating…": "Uumaa jira…",
+    "Registered accounts": "Herregoota galmaa'an",
+    "FINANCE OPERATIONS": "HOJIIWWAN FAAYINAANSII",
+    "Payments & Collections": "Kaffaltiiwwan fi Sassaabbii",
+    "Track invoice collections, record receipts, and review overdue payments.": "Sassaabbii nagahee hordofaa, nagahee galmeessaa, kaffaltii yeroon darbe ilaalaa.",
+    "Sweeping…": "Sakatta'aa jira…",
+    "Sweep overdue": "Kan yeroon darbe haaromsi",
+    "Record payment": "Kaffaltii galmeessi",
+    "Received": "Fuudhameera",
+    "Overdue": "Yeroon darbe",
+    "payments collected": "kaffaltiiwwan sassaabaman",
+    "awaiting collection": "sassaabbii eegaa jiru",
+    "need follow-up": "hordoffii barbaadu",
+    "Update payment": "Kaffaltii haaromsi",
+    "Record a payment": "Kaffaltii galmeessi",
+    "Each factoring deal can have one payment record.": "Tokkoon tokkoon waliigaltee galmee kaffaltii qabaachuu danda'a.",
+    "Close payment form": "Unka kaffaltii cufi",
+    "Factoring deal": "Waliigaltee faaktariingii",
+    "Select a deal": "Waliigaltee filadhu",
+    "Pending": "Eeggachaa jira",
+    "Received date": "Guyyaa fuudhame",
+    "Save changes": "Jijjiirama olkaa'i",
+    "Save payment": "Kaffaltii olkaa'i",
+    "Collection activity": "Sochii sassaabbii kaffaltii",
+    "Invoice due dates and collection status for your factoring deals.": "Guyyaa kaffaltii nagahee fi haala sassaabbii waliigaltee keessanii.",
+    "Search payments": "Kaffaltiiwwan barbaadi",
+    "Search invoice, shipper, buyer…": "Nagahee, ergaa, bitaa barbaadi…",
+    "Receipt uploaded successfully.": "Nagaheen kaffaltii milkaa'inaan ol-kaa'ameera.",
+    "Delete payment for this invoice?": "Kaffaltii nagahee kanaa haqtaa?",
+    "API key created. Copy it now; it will not be shown again.": "Furtuun API uumameera. Amma garagalchaa; lamuu hin mul'atu.",
+    "Issue and revoke machine credentials for trusted integrations. Send the secret in the X-API-Key request header; each key receives its assigned FIEP role and expires after a limited lifetime.": "Walitti hidhamiinsa amanamoof furtuu API kennaa ykn haqaa.",
+    "Copy and store this key securely": "Furtuu kana nageenyaan garagalchaa olkaa'aa",
+    "This secret is displayed only once. Anyone who has it can act with its assigned role.": "Iccitiin kun al tokko qofa mul'ata.",
+    "Copy key": "Furtuu garagalchi",
+    "Create an API key": "Furtuu API uumi",
+    "Use a descriptive name so you can identify the integration later.": "Booda adda baasuuf maqaa ibsa qabu fayyadamaa.",
+    "Key name": "Maqaa furtuu",
+    "e.g. Monthly reconciliation": "Fkn. Walitti araarsuu ji'aa",
+    "FIEP role": "Gahee FIEP",
+    "Expires after": "Yeroo itti xumuramu",
+    "30 days": "Guyyoota 30",
+    "90 days": "Guyyoota 90",
+    "180 days": "Guyyoota 180",
+    "365 days": "Guyyoota 365",
+    "Administrator keys can access every module. Assign only the permissions the integration needs.": "Furtuun bulchaa mooduulii hunda seena. Hayyama barbaachisu qofa kennaa.",
+    "Create API key": "Furtuu API uumi",
+    "Issued keys": "Furtuuwwan kennaman",
+    "Only key prefixes are stored in this list; the full secret is never retrievable.": "Tarree kana keessatti jalqaba furtuu qofatu olkaa'ama.",
+    "Prefix": "Jalqaba",
+    "Created": "Uumame",
+    "Expires": "Xumurama",
+    "Last used": "Yeroo dhumaa itti fayyadame",
+    "Loading API keys…": "Furtuuwwan API fe'aa jira…",
+    "No API keys have been issued.": "Furtuun API tokkollee hin kennamne.",
+    "API key copied to clipboard.": "Furtuun API garagalchameera.",
+    "Clipboard access failed. Select and copy the key manually.": "Garagalchuun hin danda'amne. Harkaan filadhaatii garagalchaa.",
+    "Administrator": "Bulchaa",
+    "Credit analyst": "Xiinxalaa liqii",
+    "Factoring officer": "Qondaala faaktariingii",
+    "Finance officer": "Qondaala faayinaansii",
+    "The request could not be completed.": "Gaaffiin xumuramuu hin dandeenye.",
+    "Revoke": "Haqi",
+    "Created by": "Kan uume",
+    "Temporary password": "Jecha darbii yeroo",
+    "All statuses": "Haalawwan hunda",
+    "Filter by status": "Haalaan cali",
+    "Shipper / buyer": "Ergaa / bitaa",
+    "Expected": "Kan eegamu",
+    "Days late": "Guyyoota barfatan",
+    "days": "guyyoota",
+    "LATE": "BARFATEERA",
+    "Invoice unavailable": "Nagaheen hin argamu",
+    "No linked deal": "Waliigalteen walqabate hin jiru",
+    "Deal": "Waliigaltee",
+    "Replace receipt": "Nagahee bakka buusi",
+    "Payments and collections": "Kaffaltiiwwan fi sassaabbii",
+    "Overdue (system marked)": "Yeroon darbe (sirnaan kan galmaa'e)",
+    "Loading collection activity…": "Sochii sassaabbii fe'aa jira…",
+    "No payments match your search or status filter.": "Kaffaltiin barbaacha keessan wajjin walsimu hin jiru.",
+    "No payment records yet. Record a payment to start tracking collections.": "Galmeen kaffaltii hin jiru. Jalqabuuf kaffaltii galmeessaa.",
+    "1 payment was marked overdue.": "Kaffaltiin 1 yeroon darbe jedhamee galmaa'eera.",
+    "Saving…": "Olkaa'aa jira…",
+    "Saving...": "Olkaa'aa jira…",
+    "Revoke notice": "Beeksisa haquu",
+    "Invoice is required": "Nagaheen barbaachisaa dha",
+    "Company is required": "Dhaabbanni barbaachisaa dha",
+    "Invoice amount is required": "Hangi nagahee barbaachisaa dha",
+    "Invoice amount must be positive": "Hangi nagahee zeeroo ol ta'uu qaba",
+    "Company name is required": "Maqaan dhaabbataa barbaachisaa dha",
+    "Payment date is required": "Guyyaan kaffaltii barbaachisaa dha",
+    "Company not found": "Dhaabbanni hin argamne",
+    "Invoice not found": "Nagaheen hin argamne",
+    "Payment not found": "Kaffaltiin hin argamne",
+    "API key not found": "Furtuun API hin argamne",
+    "Invalid email format": "Unki imeelii sirrii miti",
+    "Email is required": "Imeeliin barbaachisaa dha",
+    "Password is required": "Jechi darbii barbaachisaa dha",
+    "Enter a valid email address": "Teessoo imeelii sirrii galchaa",
+    "Email must be 254 characters or fewer": "Imeeliin arfii 254 caaluu hin qabu",
+    "Password must be between 12 and 64 characters": "Jechi darbii arfii 12 hanga 64 ta'uu qaba",
+    "Select an account role": "Gahee herregaa filadhu",
+    "Password must not exceed 72 UTF-8 bytes.": "Jechi darbii baayitii UTF-8 72 caaluu hin qabu.",
+    "This password reset link is invalid or has expired.": "Geessituun haaromsaa sirrii miti ykn yeroon isaa darbeera.",
+    "Password reset email is not configured. Set MAIL_HOST and APP_MAIL_FROM.": "Imeeliin haaromsa jecha darbii hin qindaa'ine.",
+    "Password reset email could not be sent. Try again later.": "Imeeliin haaromsaa ergamuu hin dandeenye.",
+    "Email or password is incorrect.": "Imeeliin ykn jechi darbii sirrii miti.",
+    "Select an account role.": "Gahee herregaa filadhu.",
+    "Admin accounts can only be created by an existing Admin.": "Herregni bulchaa bulchaa jiruun qofa uumamuu danda'a.",
+    "An account with this email already exists.": "Herregni imeelii kanaan uumame duraan jira.",
+    "If an account exists for that email, a password reset link has been sent.": "Imeelii kanaaf herregni yoo jiraate geessituun ergameera.",
+    "Your password has been reset. You can now sign in.": "Jechi darbii keessan haaromfameera. Amma seenuu dandeessu.",
+    "Invoice document uploaded successfully": "Sanadni nagahee milkaa'inaan ol-kaa'ameera",
+    "CREATE COMPANY": "DHAABBATA UUME",
+    "UPDATE COMPANY": "DHAABBATA HAAROMSE",
+    "DELETE COMPANY": "DHAABBATA HAQE",
+    "CREATE API KEY": "FURTUU API UUME",
+    "REVOKE API KEY": "FURTUU API HAQE",
+    "SWEPT ": "YEROON DARBE ",
+    "Pricing Rule": "Seera Gatii",
+    "Pricing Rules": "Seerota Gatii",
+    "Select Pricing Rule": "Seera Gatii Filadhu",
+    "Default Pricing Rule": "Seera Gatii Durtii",
+    "Custom / Manual (Make your own)": "Kan Dhuunfaa / Harkaan",
+    "Custom / Manual": "Kan Dhuunfaa / Harkaan",
+    "Make your own pricing rule": "Seera gatii mataa keetii uumi",
+    "Create New Pricing Rule": "Seera Gatii Haaraa Uumi",
+    "Rule Name": "Maqaa Seeraa",
+    "Default Advance Rate (%)": "Reetii Dursaa Durtii (%)",
+    "Default Fee Rate (%)": "Reetii Tajaajilaa Durtii (%)",
+    "Set as Default": "Akka Durtiitti Kaa'i",
+    "Pricing rule created successfully.": "Seerri gatii milkaa'inaan uumameera.",
+    "Could not load pricing rules.": "Seerota gatii fe'uun hin danda'amne.",
+    "Could not save the pricing rule.": "Seera gatii olkaa'uun hin danda'amne.",
+    "Pricing rule applied automatically": "Seerri gatii ofumaan hojiirra ooleera",
+    "Custom rates applied": "Reetiiwwan dhuunfaa hojiirra oolaniiru",
+    "Factoring Deal Details": "Bal'ina Waliigaltee Faaktariingii",
+    "Deal Details": "Bal'ina Waliigaltee",
+    "View": "Ilaali",
+    "View Deal": "Waliigaltee Ilaali",
+    "Configure Pricing Rule": "Seera Gatii Qindeessi",
+    "Define default rates or make your own custom factoring rule.": "Reetii durtii murteessaa ykn seera dhuunfaa uumaa.",
+    "Close": "Cufi",
+    "Parties & Assignment": "Qaamolee fi Ramaddii",
+    "Estimated Net Disbursement": "Tilmaama Kaffaltii Qulqulluu",
+    "Preset Rule": "Seera Dursaa",
+    "Credit assessment deleted successfully.": "Madaalliin liqii milkaa'inaan haqameera.",
+    "Credit assessment saved successfully.": "Madaalliin liqii milkaa'inaan olkaa'ameera.",
+    "Could not delete credit assessment.": "Madaallii liqii haquun hin danda'amne.",
+    "Could not delete the credit assessment.": "Madaallii liqii haquun hin danda'amne.",
+    "Score is required and must be positive": "Qabxiin barbaachisaa fi zeeroo ol ta'uu qaba",
+    "Decision is required": "Murtoon barbaachisaa dha",
+    "Remarks are required": "Yaadni barbaachisaa dha",
+    "Factoring deal deleted successfully.": "Waliigalteen faaktariingii milkaa'inaan haqameera.",
+    "Deleting…": "Haqaa jira…",
+    "Deleting...": "Haqaa jira…",
+    "Save Deal": "Waliigaltee Olkaa'i",
+    "Edit Deal": "Waliigaltee Gulaali",
+    "Available to receive": "Fuudhuuf kan hafe",
+    "Record partial collections against a deal; received totals cannot exceed its financed amount.": "Waliigaltee irratti kaffaltii gartokkee galmeessaa; ida'amni fuudhame hanga maallaqa deggerame caaluu hin qabu.",
+    "Custom user-defined financing rates applied for this deal.": "Waliigaltee kanaaf reetiiwwan dhuunfaa hojiirra oolaniiru.",
+    "EN": "EN",
+    "AM": "አማ",
+    "OM": "OM"
+};
+
+const DEFAULT_USD_RATE = 125;
+
+const numberFormatter = new Intl.NumberFormat("en-US", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+});
 
 const LanguageContext = createContext(null);
 
 export function LanguageProvider({ children }) {
-    const [language, setLanguage] = useState(
-        () => localStorage.getItem("fiep-language") === "am" ? "am" : "en"
-    );
+    const [language, setLanguage] = useState(() => {
+        const saved = localStorage.getItem("fiep-language");
+        return saved === "am" || saved === "om" ? saved : "en";
+    });
+
+    const [currency, setCurrency] = useState(() => {
+        const saved = localStorage.getItem("fiep-currency");
+        return saved === "USD" ? "USD" : "ETB";
+    });
+
+    const [usdRate, setUsdRate] = useState(() => {
+        const saved = Number(localStorage.getItem("fiep-usd-rate"));
+        return Number.isFinite(saved) && saved > 0 ? saved : DEFAULT_USD_RATE;
+    });
 
     useEffect(() => {
         localStorage.setItem("fiep-language", language);
-        document.documentElement.lang = language === "am" ? "am" : "en";
+        document.documentElement.lang = language;
     }, [language]);
+
+    useEffect(() => {
+        localStorage.setItem("fiep-currency", currency);
+    }, [currency]);
+
+    useEffect(() => {
+        localStorage.setItem("fiep-usd-rate", String(usdRate));
+    }, [usdRate]);
 
     const value = useMemo(() => {
         const t = (text) => {
-            if (language !== "am") return text;
+            if (language === "en") return text;
             if (typeof text !== "string") return text;
-            if (translations[text]) return translations[text];
+
+            const dict = language === "om" ? omTranslations : amTranslations;
+            if (dict[text]) return dict[text];
 
             let match = text.match(/^(\d+) payments were marked overdue\.$/);
-            if (match) return `${match[1]} ክፍያዎች ጊዜያቸው እንዳለፈ ተመዝግበዋል።`;
+            if (match) {
+                return language === "om"
+                    ? `Kaffaltiin ${match[1]} yeroon darbe jedhamanii galmaa'aniiru.`
+                    : `${match[1]} ክፍያዎች ጊዜያቸው እንዳለፈ ተመዝግበዋል።`;
+            }
 
             match = text.match(/^Delete payment for (.+)\?$/);
-            if (match) return `ለ${match[1]} የተመዘገበውን ክፍያ ይሰርዙ?`;
+            if (match) {
+                return language === "om"
+                    ? `Kaffaltii ${match[1]} haqtaa?`
+                    : `ለ${match[1]} የተመዘገበውን ክፍያ ይሰርዙ?`;
+            }
 
             match = text.match(/^Revoke "(.+)"\? Applications using it will immediately lose access\.$/);
-            if (match) return `"${match[1]}" ይሰረዝ? የሚጠቀሙበት መተግበሪያዎች ወዲያውኑ መዳረሻ ያጣሉ።`;
+            if (match) {
+                return language === "om"
+                    ? `"${match[1]}" haqamaaree? Appilikeeshinoonni itti fayyadaman yeroodhuma sana hayyama dhabu.`
+                    : `"${match[1]}" ይሰረዝ? የሚጠቀሙበት መተግበሪያዎች ወዲያውኑ መዳረሻ ያጣሉ።`;
+            }
 
             match = text.match(/^"(.+)" was revoked\.$/);
-            if (match) return `"${match[1]}" ተሰርዟል።`;
+            if (match) {
+                return language === "om"
+                    ? `"${match[1]}" haqameera.`
+                    : `"${match[1]}" ተሰርዟል።`;
+            }
 
             match = text.match(/^CREATE API KEY: (.+)$/);
-            if (match) return `የAPI ቁልፍ ፈጠረ፡ ${match[1]}`;
+            if (match) {
+                return language === "om"
+                    ? `FURTUU API UUME: ${match[1]}`
+                    : `የAPI ቁልፍ ፈጠረ፡ ${match[1]}`;
+            }
 
             match = text.match(/^REVOKE API KEY: (.+)$/);
-            if (match) return `የAPI ቁልፍ ሰረዘ፡ ${match[1]}`;
+            if (match) {
+                return language === "om"
+                    ? `FURTUU API HAQE: ${match[1]}`
+                    : `የAPI ቁልፍ ሰረዘ፡ ${match[1]}`;
+            }
 
             match = text.match(/^SWEPT (\d+) OVERDUE PAYMENTS$/);
-            if (match) return `${match[1]} ጊዜያቸው ያለፉ ክፍያዎችን አዘምኗል`;
+            if (match) {
+                return language === "om"
+                    ? `KAFFALTII YEROON DARBE ${match[1]} SAKATTA'AME`
+                    : `${match[1]} ጊዜያቸው ያለፉ ክፍያዎችን አዘምኗል`;
+            }
 
             return text;
         };
-        return { language, setLanguage, t };
-    }, [language]);
+
+        const formatMoney = (amount, options = {}) => {
+            const numeric = Number(amount || 0);
+            const safeAmount = Number.isFinite(numeric) ? numeric : 0;
+            const targetCurrency = options.currency || currency;
+
+            if (targetCurrency === "USD") {
+                const converted = options.convert === false ? safeAmount : safeAmount / usdRate;
+                return `$${numberFormatter.format(converted)} USD`;
+            }
+
+            return `${numberFormatter.format(safeAmount)} ETB`;
+        };
+
+        return {
+            language,
+            setLanguage,
+            currency,
+            setCurrency,
+            usdRate,
+            setUsdRate,
+            formatMoney,
+            t
+        };
+    }, [language, currency, usdRate]);
 
     return (
         <LanguageContext.Provider value={value}>

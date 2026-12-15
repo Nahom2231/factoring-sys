@@ -13,7 +13,7 @@ import CsvExportButton from "../components/CsvExportButton";
 import { useLanguage } from "../context/LanguageContext";
 
 function InvoicesPage() {
-    const { t } = useLanguage();
+    const { t, formatMoney } = useLanguage();
 
     const [invoices, setInvoices] = useState([]);
     const [loading, setLoading] = useState(true);
@@ -427,7 +427,7 @@ function InvoicesPage() {
                                     {/* Amount */}
                                     <label htmlFor="invoice-amount">
                                         <span>
-                                            {t("Amount")} <strong aria-hidden="true">*</strong>
+                                            {t("Amount")} (ETB) <strong aria-hidden="true">*</strong>
                                         </span>
                                         <input
                                             id="invoice-amount"
@@ -585,11 +585,7 @@ function InvoicesPage() {
                                     </td>
                                     <td>{shipperDisplay}</td>
                                     <td>
-                                        <strong>
-                                            {typeof invoice.amount === "number"
-                                                ? invoice.amount.toLocaleString(undefined, { minimumFractionDigits: 2 })
-                                                : invoice.amount}
-                                        </strong>
+                                        <strong>{formatMoney(invoice.amount)}</strong>
                                     </td>
                                     <td>{issueDateDisplay}</td>
                                     <td>{invoice.dueDate || "—"}</td>
