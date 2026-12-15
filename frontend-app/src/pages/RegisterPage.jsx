@@ -11,7 +11,7 @@ function RegisterPage() {
         name: "",
         email: "",
         password: "",
-        role: "ADMIN"
+        role: "CREDIT_ANALYST"
     });
     const [errorMessage, setErrorMessage] = useState("");
     const [success, setSuccess] = useState(false);
@@ -104,11 +104,16 @@ function RegisterPage() {
                         value={form.role}
                         onChange={updateField}
                     >
-                        <option value="ADMIN">{t("Administrator (All Privileges)")}</option>
                         <option value="CREDIT_ANALYST">{t("Credit Analyst")}</option>
                         <option value="FACTORING_OFFICER">{t("Factoring Officer")}</option>
                         <option value="FINANCE_OFFICER">{t("Finance Officer")}</option>
+                        <option value="ADMIN">{t("Administrator (All Privileges)")}</option>
                     </select>
+                    {form.role === "ADMIN" && (
+                        <small className="auth-field-help">
+                            {t("Admin accounts must be created by an existing Admin unless the email includes 'admin'.")}
+                        </small>
+                    )}
                     <label htmlFor="register-password">{t("Password")}</label>
                     <input
                         id="register-password"

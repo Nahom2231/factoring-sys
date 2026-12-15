@@ -89,6 +89,14 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ErrorResponse>
     handleGeneric(
             Exception ex) {
+        if (ex instanceof org.springframework.web.ErrorResponse springError) {
+            String detail = springError.getBody() != null && springError.getBody().getDetail() != null
+                    ? springError.getBody().getDetail()
+                    : ex.getMessage();
+            return new ResponseEntity<>(
+                    new ErrorResponse(springError.getStatusCode().value(), detail),
+                    springError.getStatusCode());
+        }
 
         ErrorResponse error =
                 new ErrorResponse(

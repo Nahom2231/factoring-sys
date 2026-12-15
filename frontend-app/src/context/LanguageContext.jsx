@@ -554,7 +554,8 @@ const amTranslations = {
     "Approved / Disbursed by": "ያጸደቀው / የከፈለው",
     "Print Settlement": "ማጠቃለያ አትም",
     "This document matches an already uploaded invoice.": "ይህ ሰነድ ቀደም ሲል ከተጫነ ደረሰኝ ጋር ተመሳሳይ ነው።",
-    "Past-due invoices cannot be approved or disbursed.": "ጊዜያቸው ያለፈባቸው ደረሰኞችን ማጽደቅ ወይም መክፈል አይቻልም።"
+    "Past-due invoices cannot be approved or disbursed.": "ጊዜያቸው ያለፈባቸው ደረሰኞችን ማጽደቅ ወይም መክፈል አይቻልም።",
+    "Admin accounts must be created by an existing Admin unless the email includes 'admin'.": "ኢሜይሉ 'admin' ካልያዘ በስተቀር የአስተዳዳሪ መለያዎች በነባር አስተዳዳሪ መፈጠር አለባቸው።"
 };
 
 const omTranslations = {
@@ -1111,7 +1112,8 @@ const omTranslations = {
     "Approved / Disbursed by": "Kan mirkaneesse / kan baase",
     "Print Settlement": "Cuunfaa maxxansi",
     "This document matches an already uploaded invoice.": "Sanadni kun nagahee duraan olkaa'ame waliin walfakkaata.",
-    "Past-due invoices cannot be approved or disbursed.": "Nagaheewwan yeroon isaanii darbe mirkaneessuun ykn kaffaluun hin danda'amu."
+    "Past-due invoices cannot be approved or disbursed.": "Nagaheewwan yeroon isaanii darbe mirkaneessuun ykn kaffaluun hin danda'amu.",
+    "Admin accounts must be created by an existing Admin unless the email includes 'admin'.": "Imeeliin 'admin' of keessaa qabaachuu baannaan, herrega Admin bulchaa jiruun uumamuu qaba."
 };
 
 const LanguageContext = createContext(null);
