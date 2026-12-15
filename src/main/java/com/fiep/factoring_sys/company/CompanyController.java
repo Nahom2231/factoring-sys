@@ -41,6 +41,12 @@ public class CompanyController {
         return companyService.getCompanyOptions();
     }
 
+    @GetMapping("/utilization")
+    @PreAuthorize("hasAnyRole('ADMIN', 'CREDIT_ANALYST', 'FACTORING_OFFICER', 'FINANCE_OFFICER')")
+    public java.util.Map<UUID, java.math.BigDecimal> getCompanyUtilization() {
+        return companyService.getCompanyUtilization();
+    }
+
     @GetMapping("/{id:[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}}")
     public Company getCompanyById(
             @PathVariable UUID id) {

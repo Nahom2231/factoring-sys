@@ -1,40 +1,47 @@
 package com.fiep.factoring_sys.invoice;
 
-import org.springframework.web.bind.annotation.*;
+import com.fiep.factoring_sys.storage.DocumentStorageService;
 import jakarta.validation.Valid;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.io.Resource;
+import org.springframework.http.ContentDisposition;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
-
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
-import java.nio.file.StandardCopyOption;
-import java.util.UUID;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/invoices")
 public class InvoiceController {
 
     private final InvoiceService invoiceService;
+    private final DocumentStorageService documentStorageService;
+    private final InvoiceRepository invoiceRepository;
 
+    @Autowired
     public InvoiceController(
-            InvoiceService invoiceService) {
-
+            InvoiceService invoiceService,
+            DocumentStorageService documentStorageService,
+            InvoiceRepository invoiceRepository) {
         this.invoiceService = invoiceService;
+        this.documentStorageService = documentStorageService;
+        this.invoiceRepository = invoiceRepository;
     }
 
     @PostMapping
     public Invoice createInvoice(
-          @Valid @RequestBody Invoice invoice) {
-
-        return invoiceService.createInvoice(
-                invoice);
+            @Valid @RequestBody Invoice invoice) {
+        return invoiceService.createInvoice(invoice);
     }
 
     @GetMapping
     public List<Invoice> getAllInvoices() {
-
         return invoiceService.getAllInvoices();
     }
 
@@ -56,32 +63,37 @@ public class InvoiceController {
     }
 
     @PostMapping("/{id}/upload")
-     public String uploadInvoiceDocument(
-        @PathVariable UUID id,
-        @RequestParam("file") MultipartFile file)
-        throws Exception {
+    public String uploadInvoiceDocument(
+            @PathVariable UUID id,
+            @RequestParam("file") MultipartFile file) {
+        Invoice invoice = invoiceService.getInvoiceById(id);
+        String candidateHash = documentStorageService.computeSha256(file);
+        if (invoiceRepository.existsByDocumentHashAndIdNot(candidateHash, id)) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "This document matches an already uploaded invoice.");
+        }
 
-    String fileName =
-            file.getOriginalFilename();
+        DocumentStorageService.StoredDocument stored = documentStorageService.storeWithHash(file);
+        invoice.setDocumentPath(stored.path());
+        invoice.setDocumentHash(stored.sha256());
+        invoiceService.save(invoice);
 
-    Path path =
-            Paths.get(
-                    "uploads/" + fileName);
+        return "Invoice document uploaded successfully";
+    }
 
-    Files.copy(
-            file.getInputStream(),
-            path,
-            StandardCopyOption.REPLACE_EXISTING);
+    @GetMapping("/{id}/document")
+    public ResponseEntity<Resource> getInvoiceDocument(@PathVariable UUID id) {
+        Invoice invoice = invoiceService.getInvoiceById(id);
+        Resource resource = documentStorageService.load(invoice.getDocumentPath());
+        MediaType mediaType = documentStorageService.detectMediaType(invoice.getDocumentPath());
+        String filename = resource.getFilename() != null ? resource.getFilename() : "invoice-document";
 
-    Invoice invoice =
-            invoiceService.getInvoiceById(id);
-
-    invoice.setDocumentPath(
-            path.toString());
-
-    invoiceService.save(invoice);
-
-    return "Invoice document uploaded successfully";
-
-   }
+        return ResponseEntity.ok()
+                .contentType(mediaType)
+                .header(
+                        HttpHeaders.CONTENT_DISPOSITION,
+                        ContentDisposition.inline().filename(filename).build().toString())
+                .body(resource);
+    }
 }

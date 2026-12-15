@@ -96,4 +96,17 @@ class CompanyControllerTest {
 
         verify(companyService).createCompany(org.mockito.ArgumentMatchers.any(Company.class));
     }
+
+    @Test
+    void returnsCompanyUtilizationMap() throws Exception {
+        UUID companyId = UUID.randomUUID();
+        when(companyService.getCompanyUtilization())
+                .thenReturn(java.util.Map.of(companyId, new java.math.BigDecimal("12500.00")));
+
+        mockMvc.perform(get("/api/companies/utilization"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$['" + companyId + "']").value(12500.00));
+
+        verify(companyService).getCompanyUtilization();
+    }
 }

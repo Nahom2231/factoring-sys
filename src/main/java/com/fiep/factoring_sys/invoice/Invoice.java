@@ -80,6 +80,9 @@ public class Invoice {
 
     private String documentPath;
 
+    @Column(name = "document_hash", length = 64)
+    private String documentHash;
+
     public Invoice() {
     }
 
@@ -282,5 +285,13 @@ public class Invoice {
 
     public void setDocumentPath(String documentPath) {
         this.documentPath = documentPath;
+    }
+
+    public String getDocumentHash() {
+        return documentHash;
+    }
+
+    public void setDocumentHash(String documentHash) {
+        this.documentHash = documentHash;
     }
 }

@@ -4,6 +4,7 @@ import com.fiep.factoring_sys.audit.AuditLogService;
 import com.fiep.factoring_sys.company.Company;
 import com.fiep.factoring_sys.factoring.FactoringDeal;
 import com.fiep.factoring_sys.factoring.FactoringDealRepository;
+import com.fiep.factoring_sys.factoring.FactoringStatus;
 import com.fiep.factoring_sys.invoice.Invoice;
 import org.springframework.stereotype.Service;
 
@@ -41,9 +42,12 @@ public class PaymentService {
             payment.setStatus(PaymentStatus.PENDING);
         }
 
-        payment.setFactoringDeal(loadDeal(payment.getFactoringDeal()));
-        validateReceivedTotal(payment, null);
-        return repository.save(payment);
+        FactoringDeal deal = loadDeal(payment.getFactoringDeal());
+        payment.setFactoringDeal(deal);
+        BigDecimal totalReceived = validateReceivedTotal(payment, null);
+        Payment saved = repository.save(payment);
+        autoCloseDealIfSettled(deal, totalReceived);
+        return saved;
     }
 
     public List<Payment> getAllPayments() {
@@ -109,11 +113,13 @@ public class PaymentService {
     existing.setStatus(
             updatedPayment.getStatus());
 
-    existing.setFactoringDeal(
-            loadDeal(updatedPayment.getFactoringDeal()));
+    FactoringDeal deal = loadDeal(updatedPayment.getFactoringDeal());
+    existing.setFactoringDeal(deal);
 
-    validateReceivedTotal(existing, id);
-    return repository.save(existing);
+    BigDecimal totalReceived = validateReceivedTotal(existing, id);
+    Payment saved = repository.save(existing);
+    autoCloseDealIfSettled(deal, totalReceived);
+    return saved;
 }
    public void deletePayment(
         UUID id) {
@@ -184,9 +190,9 @@ public class PaymentService {
         return invoice == null ? null : invoice.getDueDate();
     }
 
-    private void validateReceivedTotal(Payment payment, UUID excludedPaymentId) {
+    private BigDecimal validateReceivedTotal(Payment payment, UUID excludedPaymentId) {
         if (payment.getStatus() != PaymentStatus.RECEIVED) {
-            return;
+            return null;
         }
         FactoringDeal deal = payment.getFactoringDeal();
         if (deal == null || deal.getId() == null || deal.getFinancedAmount() == null) {
@@ -203,7 +209,7 @@ public class PaymentService {
             alreadyReceived = BigDecimal.ZERO;
         }
         if (payment.getAmount() == null) {
-            return;
+            return alreadyReceived;
         }
         BigDecimal proposedTotal = alreadyReceived.add(payment.getAmount());
         if (proposedTotal.compareTo(deal.getFinancedAmount()) > 0) {
@@ -213,6 +219,28 @@ public class PaymentService {
                     HttpStatus.BAD_REQUEST,
                     "Received payments cannot exceed the financed amount. Remaining balance: "
                             + remaining.toPlainString());
+        }
+        return proposedTotal;
+    }
+
+    private void autoCloseDealIfSettled(FactoringDeal deal, BigDecimal totalReceived) {
+        if (deal == null
+                || totalReceived == null
+                || deal.getFinancedAmount() == null
+                || deal.getStatus() == FactoringStatus.CLOSED) {
+            return;
+        }
+        if (totalReceived.compareTo(deal.getFinancedAmount()) >= 0) {
+            deal.setStatus(FactoringStatus.CLOSED);
+            factoringDealRepository.save(deal);
+            String invoiceLabel = deal.getInvoice() != null && deal.getInvoice().getInvoiceNumber() != null
+                    ? ": " + deal.getInvoice().getInvoiceNumber()
+                    : "";
+            if (auditLogService != null) {
+                auditLogService.log(
+                        auditLogService.getCurrentUser(),
+                        "AUTO-CLOSE DEAL" + invoiceLabel);
+            }
         }
     }
 

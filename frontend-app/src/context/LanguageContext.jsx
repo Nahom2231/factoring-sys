@@ -528,7 +528,33 @@ const amTranslations = {
     "61+ Days Late": "61+ ቀናት የዘገየ",
     "View collections": "ስብስቦችን ይመልከቱ",
     "Rejected invoices cannot be approved or disbursed.": "ውድቅ የተደረጉ ደረሰኞችን ማጽደቅ ወይም መክፈል አይቻልም።",
-    "A factoring deal already exists for this invoice.": "ለዚህ ደረሰኝ አስቀድሞ የፋክተሪንግ ውል አለ።"
+    "A factoring deal already exists for this invoice.": "ለዚህ ደረሰኝ አስቀድሞ የፋክተሪንግ ውል አለ።",
+    "Credit Utilization": "የብድር አጠቃቀም",
+    "Available": "ቀሪ",
+    "Used": "ጥቅም ላይ የዋለ",
+    "View file": "ፋይል ይመልከቱ",
+    "View receipt": "ደረሰኝ ይመልከቱ",
+    "Invoice document": "የደረሰኝ ሰነድ",
+    "Payment receipt": "የክፍያ ደረሰኝ",
+    "Loading document…": "ሰነድ በመጫን ላይ…",
+    "Download file": "ፋይል አውርድ",
+    "Preview is unavailable for this file type. Use Download to open it.": "ለዚህ የፋይል አይነት ቅድመ እይታ የለም። ለመክፈት ማውረድን ይጠቀሙ።",
+    "Holdback Reserve": "ተያዥ መጠባበቂያ (Holdback)",
+    "Recourse Type": "የሪኮርስ አይነት",
+    "RECOURSE": "ሪኮርስ (RECOURSE)",
+    "NON_RECOURSE": "ያለ ሪኮርስ (NON-RECOURSE)",
+    "Payout Reference": "የክፍያ ማጣቀሻ",
+    "e.g. COOP-FT-2026-001": "ምሳሌ COOP-FT-2026-001",
+    "Underwriting Snapshot": "የአንደርራይቲንግ ማጠቃለያ",
+    "Past due": "ጊዜው ያለፈ",
+    "Credit Score": "የብድር ነጥብ",
+    "Not assessed": "ያልተገመገመ",
+    "Remaining Limit": "ቀሪ ገደብ",
+    "Factoring Deal Settlement": "የፋክተሪንግ ውል ክፍያ ማጠቃለያ",
+    "Approved / Disbursed by": "ያጸደቀው / የከፈለው",
+    "Print Settlement": "ማጠቃለያ አትም",
+    "This document matches an already uploaded invoice.": "ይህ ሰነድ ቀደም ሲል ከተጫነ ደረሰኝ ጋር ተመሳሳይ ነው።",
+    "Past-due invoices cannot be approved or disbursed.": "ጊዜያቸው ያለፈባቸው ደረሰኞችን ማጽደቅ ወይም መክፈል አይቻልም።"
 };
 
 const omTranslations = {
@@ -1059,7 +1085,33 @@ const omTranslations = {
     "61+ Days Late": "Guyyoota 61+ Barfate",
     "View collections": "Sassaabbii ilaali",
     "Rejected invoices cannot be approved or disbursed.": "Nagaheewwan didaman mirkaneessuun ykn kaffaluun hin danda'amu.",
-    "A factoring deal already exists for this invoice.": "Nagahee kanaaf waliigalteen faaktariingii duraan jira."
+    "A factoring deal already exists for this invoice.": "Nagahee kanaaf waliigalteen faaktariingii duraan jira.",
+    "Credit Utilization": "Itti fayyadama daangaa liqii",
+    "Available": "Hafe",
+    "Used": "Itti fayyadame",
+    "View file": "Faayilii ilaali",
+    "View receipt": "Nagahee kaffaltii ilaali",
+    "Invoice document": "Sanada nagahee",
+    "Payment receipt": "Nagahee kaffaltii",
+    "Loading document…": "Sanadni fe'amaa jira…",
+    "Download file": "Faayilii buusi",
+    "Preview is unavailable for this file type. Use Download to open it.": "Gosa faayilii kanaatiif dursanii ilaaluun hin danda'amu. Banuuf buusi fayyadamaa.",
+    "Holdback Reserve": "Maallaqa qabame (Reserve)",
+    "Recourse Type": "Gosa Riikoorsii",
+    "RECOURSE": "RIIKOORSII (RECOURSE)",
+    "NON_RECOURSE": "RIIKOORSII MALEE (NON-RECOURSE)",
+    "Payout Reference": "Lakkoofsa wabii kaffaltii",
+    "e.g. COOP-FT-2026-001": "fkn COOP-FT-2026-001",
+    "Underwriting Snapshot": "Cuunfaa Madaallii Faaktariingii",
+    "Past due": "Yeroon darbe",
+    "Credit Score": "Qabxii Liqii",
+    "Not assessed": "Hin madaalamne",
+    "Remaining Limit": "Daangaa hafe",
+    "Factoring Deal Settlement": "Cuunfaa Kaffaltii Waliigaltee Faaktariingii",
+    "Approved / Disbursed by": "Kan mirkaneesse / kan baase",
+    "Print Settlement": "Cuunfaa maxxansi",
+    "This document matches an already uploaded invoice.": "Sanadni kun nagahee duraan olkaa'ame waliin walfakkaata.",
+    "Past-due invoices cannot be approved or disbursed.": "Nagaheewwan yeroon isaanii darbe mirkaneessuun ykn kaffaluun hin danda'amu."
 };
 
 const LanguageContext = createContext(null);
@@ -1130,6 +1182,13 @@ export function LanguageProvider({ children }) {
                 return language === "om"
                     ? `KAFFALTII YEROON DARBE ${match[1]} SAKATTA'AME`
                     : `${match[1]} ጊዜያቸው ያለፉ ክፍያዎችን አዘምኗል`;
+            }
+
+            match = text.match(/^AUTO-CLOSE DEAL: (.+)$/);
+            if (match) {
+                return language === "om"
+                    ? `WALIIGALTEE OFUMAAN CUFAME: ${match[1]}`
+                    : `ውሉ በራሱ ተዘጋ፡ ${match[1]}`;
             }
 
             return text;

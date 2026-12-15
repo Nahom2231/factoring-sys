@@ -1,15 +1,17 @@
-import { useEffect, useState, useMemo } from "react";
+import { useCallback, useEffect, useState, useMemo } from "react";
 import {
     getInvoices,
     createInvoice,
     updateInvoice,
     deleteInvoice,
     uploadInvoice,
-    verifyInvoice
+    verifyInvoice,
+    fetchInvoiceDocumentBlob
 } from "../services/invoiceService";
 import { getCompanyOptions, createCompany } from "../services/companyService";
 import ModuleIntro from "../components/ModuleIntro";
 import CsvExportButton from "../components/CsvExportButton";
+import DocumentViewerModal from "../components/DocumentViewerModal";
 import { useAuth } from "../context/useAuth";
 import { useLanguage } from "../context/LanguageContext";
 
@@ -47,6 +49,12 @@ function InvoicesPage() {
     const [isFormModalOpen, setIsFormModalOpen] = useState(false);
     const [selectedFile, setSelectedFile] = useState(null);
     const [uploadingId, setUploadingId] = useState(null);
+    const [viewingDocumentInvoice, setViewingDocumentInvoice] = useState(null);
+
+    const loadDocumentBlob = useCallback(
+        () => fetchInvoiceDocumentBlob(viewingDocumentInvoice.id),
+        [viewingDocumentInvoice]
+    );
 
     const loadInvoices = async () => {
         try {
@@ -333,7 +341,10 @@ function InvoicesPage() {
             console.error(error);
             setFeedback({
                 type: "error",
-                message: t("Upload failed.")
+                message:
+                    error.response?.data?.detail
+                    || error.response?.data?.message
+                    || t("Upload failed.")
             });
         } finally {
             setUploadingId(null);
@@ -728,6 +739,16 @@ function InvoicesPage() {
                                             >
                                                 {uploadingId === invoice.id ? t("Loading…") : t("Upload")}
                                             </button>
+                                            {invoice.documentPath && (
+                                                <button
+                                                    type="button"
+                                                    className="button button-secondary"
+                                                    style={{ padding: "4px 8px", fontSize: "12px" }}
+                                                    onClick={() => setViewingDocumentInvoice(invoice)}
+                                                >
+                                                    {t("View file")}
+                                                </button>
+                                            )}
                                         </div>
                                     </td>
                                     <td>
@@ -786,6 +807,16 @@ function InvoicesPage() {
                     </tbody>
                 </table>
             </div>
+
+            {viewingDocumentInvoice && (
+                <DocumentViewerModal
+                    title="Invoice document"
+                    subtitle={`${t("Invoice")} #${viewingDocumentInvoice.invoiceNumber || "—"}`}
+                    filename={`invoice-${viewingDocumentInvoice.invoiceNumber || viewingDocumentInvoice.id}`}
+                    loadBlob={loadDocumentBlob}
+                    onClose={() => setViewingDocumentInvoice(null)}
+                />
+            )}
         </div>
     );
 }

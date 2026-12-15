@@ -1,5 +1,6 @@
 import {
     getCompanies,
+    getCompanyUtilization,
     createCompany,
     updateCompany,
     deleteCompany
@@ -19,6 +20,7 @@ function CompaniesPage() {
     const { t } = useLanguage();
 
     const [companies, setCompanies] = useState([]);
+    const [utilizationMap, setUtilizationMap] = useState({});
     const [loading, setLoading] = useState(false);
     const [submitting, setSubmitting] = useState(false);
     const [feedback, setFeedback] = useState(null);
@@ -45,8 +47,12 @@ function CompaniesPage() {
 
     const loadCompanies = async () => {
         try {
-            const data = await getCompanies();
+            const [data, utilization] = await Promise.all([
+                getCompanies(),
+                getCompanyUtilization().catch(() => ({}))
+            ]);
             setCompanies(data || []);
+            setUtilizationMap(utilization || {});
         } catch (error) {
             console.error(error);
             setFeedback({
@@ -58,10 +64,14 @@ function CompaniesPage() {
 
     useEffect(() => {
         let ignore = false;
-        getCompanies()
-            .then((data) => {
+        Promise.all([
+            getCompanies(),
+            getCompanyUtilization().catch(() => ({}))
+        ])
+            .then(([data, utilization]) => {
                 if (!ignore) {
                     setCompanies(data || []);
+                    setUtilizationMap(utilization || {});
                 }
             })
             .catch((error) => {
@@ -586,6 +596,15 @@ function CompaniesPage() {
                                             : t("Unlimited")}
                                     </span>
                                 </div>
+                                <div className="company-detail-card">
+                                    <span className="detail-label">📊 {t("Credit Utilization")}</span>
+                                    <span className="detail-value highlight">
+                                        {Number(utilizationMap[viewingCompany.id] || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}
+                                        {viewingCompany.creditLimit
+                                            ? ` · ${t("Available")}: ${Math.max(0, Number(viewingCompany.creditLimit) - Number(utilizationMap[viewingCompany.id] || 0)).toLocaleString(undefined, { minimumFractionDigits: 2 })}`
+                                            : ""}
+                                    </span>
+                                </div>
                                 <div className="company-detail-card span-full">
                                     <span className="detail-label">📍 {t("Address Line 1")}</span>
                                     <span className="detail-value">{viewingCompany.addressLine1 || viewingCompany.address || "—"}</span>
@@ -763,9 +782,33 @@ function CompaniesPage() {
                                     </td>
                                     <td>{company.tin || "—"}</td>
                                     <td>
-                                        {company.creditLimit
-                                            ? Number(company.creditLimit).toLocaleString(undefined, { minimumFractionDigits: 2 })
-                                            : t("Unlimited")}
+                                        {(() => {
+                                            const used = Number(utilizationMap[company.id] || 0);
+                                            const limit = company.creditLimit ? Number(company.creditLimit) : 0;
+                                            if (!limit) {
+                                                return (
+                                                    <div className="credit-utilization-cell">
+                                                        <strong>{t("Unlimited")}</strong>
+                                                        {used > 0 && (
+                                                            <small>{t("Used")}: {used.toLocaleString(undefined, { minimumFractionDigits: 2 })}</small>
+                                                        )}
+                                                    </div>
+                                                );
+                                            }
+                                            const pct = Math.min(100, Math.round((used / limit) * 100));
+                                            const tierClass = pct >= 95 ? "is-critical" : pct >= 75 ? "is-warn" : "";
+                                            return (
+                                                <div className="credit-utilization-cell">
+                                                    <strong>
+                                                        {used.toLocaleString(undefined, { maximumFractionDigits: 0 })} / {limit.toLocaleString(undefined, { maximumFractionDigits: 0 })}
+                                                    </strong>
+                                                    <div className="utilization-bar" aria-hidden="true">
+                                                        <span className={tierClass} style={{ width: `${pct}%` }} />
+                                                    </div>
+                                                    <small>{pct}% · {t("Available")}: {Math.max(0, limit - used).toLocaleString(undefined, { maximumFractionDigits: 0 })}</small>
+                                                </div>
+                                            );
+                                        })()}
                                     </td>
                                     <td style={{ textAlign: "right" }}>
                                         <div style={{ display: "inline-flex", gap: "6px" }}>

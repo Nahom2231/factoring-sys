@@ -97,3 +97,13 @@ export const verifyInvoice = async (id) => {
 
         return response.data;
 };
+
+export const fetchInvoiceDocumentBlob = async (id) => {
+    const response = await axios.get(`/invoices/${id}/document`, {
+        responseType: "blob",
+        headers: {
+            Authorization: `Bearer ${getToken()}`
+        }
+    });
+    return response.data;
+};

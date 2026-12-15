@@ -14,8 +14,14 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.context.SecurityContextHolder;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -220,6 +226,61 @@ class FactoringDealServiceTest {
 
         assertThrows(ResponseStatusException.class, () -> service.createDeal(deal));
         verify(repository, never()).save(any(FactoringDeal.class));
+    }
+
+    @Test
+    void rejectsApprovalForPastDueInvoice() {
+        Invoice invoice = invoice(new BigDecimal("1000.00"));
+        invoice.setDueDate(LocalDate.now().minusDays(2));
+
+        FactoringDeal deal = deal(invoice, "85", "3");
+        deal.setStatus(FactoringStatus.APPROVED);
+        when(invoiceRepository.findById(invoice.getId())).thenReturn(Optional.of(invoice));
+
+        assertThrows(ResponseStatusException.class, () -> service.createDeal(deal));
+        verify(repository, never()).save(any(FactoringDeal.class));
+    }
+
+    @Test
+    void blocksNonAdminMakerFromApprovingOwnDeal() {
+        UUID id = UUID.randomUUID();
+        Invoice invoice = invoice(new BigDecimal("1000.00"));
+        FactoringDeal existing = deal(invoice, "85", "3");
+        existing.setId(id);
+        existing.setStatus(FactoringStatus.PENDING);
+        existing.setCreatedBy("officer@company.com");
+
+        FactoringDeal update = deal(invoice, "85", "3");
+        update.setStatus(FactoringStatus.APPROVED);
+
+        when(repository.findById(id)).thenReturn(Optional.of(existing));
+        when(invoiceRepository.findById(invoice.getId())).thenReturn(Optional.of(invoice));
+
+        SecurityContextHolder.getContext().setAuthentication(
+                new UsernamePasswordAuthenticationToken(
+                        "officer@company.com",
+                        null,
+                        List.of(new SimpleGrantedAuthority("ROLE_FACTORING_OFFICER"))));
+        try {
+            assertThrows(ResponseStatusException.class, () -> service.updateDeal(id, update));
+            verify(repository, never()).save(any(FactoringDeal.class));
+        } finally {
+            SecurityContextHolder.clearContext();
+        }
+    }
+
+    @Test
+    void computesReserveAmountOnDeal() {
+        Invoice invoice = invoice(new BigDecimal("1000.00"));
+        FactoringDeal deal = deal(invoice, "80", "2");
+        when(invoiceRepository.findById(invoice.getId())).thenReturn(Optional.of(invoice));
+        when(repository.save(any(FactoringDeal.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        FactoringDeal result = service.createDeal(deal);
+
+        assertEquals(new BigDecimal("800.00"), result.getFinancedAmount());
+        assertEquals(new BigDecimal("200.00"), result.getReserveAmount());
+        assertEquals(RecourseType.RECOURSE, result.getRecourseType());
     }
 
     private Invoice invoice(BigDecimal amount) {

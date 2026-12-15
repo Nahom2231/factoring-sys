@@ -2,9 +2,14 @@ package com.fiep.factoring_sys.company;
 
 import com.fiep.factoring_sys.audit.AuditLogService;
 import com.fiep.factoring_sys.exception.ResourceNotFoundException;
+import com.fiep.factoring_sys.factoring.FactoringDealRepository;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 @Service
@@ -12,6 +17,9 @@ public class CompanyService {
 
     private final CompanyRepository companyRepository;
     private final AuditLogService auditLogService;
+
+    @Autowired(required = false)
+    private FactoringDealRepository factoringDealRepository;
 
     public CompanyService(
             CompanyRepository companyRepository,
@@ -38,6 +46,18 @@ public class CompanyService {
 
     public List<CompanyOption> getCompanyOptions() {
         return companyRepository.findAllCompanyOptions();
+    }
+
+    public Map<UUID, BigDecimal> getCompanyUtilization() {
+        Map<UUID, BigDecimal> utilization = new LinkedHashMap<>();
+        if (factoringDealRepository == null) {
+            return utilization;
+        }
+        for (Company company : companyRepository.findAll()) {
+            BigDecimal openExposure = factoringDealRepository.sumOpenExposureByCompany(company.getId(), null);
+            utilization.put(company.getId(), openExposure != null ? openExposure : BigDecimal.ZERO);
+        }
+        return utilization;
     }
 
     public Company getCompanyById(UUID id) {

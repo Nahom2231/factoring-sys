@@ -4,6 +4,7 @@ import com.fiep.factoring_sys.audit.AuditLogService;
 import com.fiep.factoring_sys.company.Company;
 import com.fiep.factoring_sys.factoring.FactoringDeal;
 import com.fiep.factoring_sys.factoring.FactoringDealRepository;
+import com.fiep.factoring_sys.factoring.FactoringStatus;
 import com.fiep.factoring_sys.invoice.Invoice;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -146,6 +147,31 @@ class PaymentServiceTest {
         assertThrows(
                 org.springframework.web.server.ResponseStatusException.class,
                 () -> paymentService.createPayment(payment));
+    }
+
+    @Test
+    void autoClosesDealWhenReceivedPaymentsReachFinancedAmount() {
+        FactoringDeal deal = factoringDeal();
+        deal.setStatus(FactoringStatus.DISBURSED);
+        Invoice invoice = new Invoice();
+        invoice.setInvoiceNumber("INV-9001");
+        deal.setInvoice(invoice);
+
+        Payment payment = new Payment();
+        payment.setFactoringDeal(deal);
+        payment.setAmount(new BigDecimal("500.00"));
+        payment.setStatus(PaymentStatus.RECEIVED);
+        when(factoringDealRepository.findById(deal.getId())).thenReturn(Optional.of(deal));
+        when(repository.sumAmountByDealAndStatus(deal.getId(), PaymentStatus.RECEIVED, null))
+                .thenReturn(new BigDecimal("500.00"));
+        when(repository.save(payment)).thenReturn(payment);
+        when(auditLogService.getCurrentUser()).thenReturn("finance@company.com");
+
+        paymentService.createPayment(payment);
+
+        assertEquals(FactoringStatus.CLOSED, deal.getStatus());
+        verify(factoringDealRepository).save(deal);
+        verify(auditLogService).log("finance@company.com", "AUTO-CLOSE DEAL: INV-9001");
     }
 
     private Payment paymentDueOn(LocalDate dueDate) {

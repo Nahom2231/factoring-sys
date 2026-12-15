@@ -10,4 +10,6 @@ public interface InvoiceRepository
 
     long countByVerificationStatusIn(
             Collection<InvoiceVerificationStatus> verificationStatuses);
+
+    boolean existsByDocumentHashAndIdNot(String documentHash, UUID id);
 }

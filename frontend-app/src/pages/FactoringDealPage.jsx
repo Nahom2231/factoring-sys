@@ -1,5 +1,7 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { getInvoices } from "../services/invoiceService";
+import { getCompanyUtilization } from "../services/companyService";
+import { getAssessments } from "../services/creditAssessmentService";
 import {
     getDeals,
     createDeal,
@@ -38,12 +40,16 @@ function FactoringDealsPage() {
     const [deals, setDeals] = useState([]);
     const [invoices, setInvoices] = useState([]);
     const [pricingRules, setPricingRules] = useState([]);
+    const [assessments, setAssessments] = useState([]);
+    const [utilizationMap, setUtilizationMap] = useState({});
 
     const [selectedInvoice, setSelectedInvoice] = useState("");
     const [selectedPricingRuleId, setSelectedPricingRuleId] = useState("");
     const [advanceRatePercent, setAdvanceRatePercent] = useState("");
     const [feeRatePercent, setFeeRatePercent] = useState("");
     const [status, setStatus] = useState("PENDING");
+    const [recourseType, setRecourseType] = useState("RECOURSE");
+    const [payoutReference, setPayoutReference] = useState("");
 
     const [editingId, setEditingId] = useState(null);
     const [deletingId, setDeletingId] = useState(null);
@@ -70,17 +76,54 @@ function FactoringDealsPage() {
     const invoiceAmount = Number(selectedInvoiceDetails?.amount || 0);
     const financedAmount = percentageAmount(invoiceAmount, advanceRatePercent);
     const fee = percentageAmount(invoiceAmount, feeRatePercent);
+    const reserveAmount = financedAmount && invoiceAmount
+        ? Math.max(0, invoiceAmount - Number(financedAmount)).toFixed(2)
+        : "";
     const netDisbursement = (
         Number(financedAmount || 0) - Number(fee || 0)
     ).toFixed(2);
 
+    const selectedUnderwriting = useMemo(() => {
+        if (!selectedInvoiceDetails) return null;
+        const carrier = selectedInvoiceDetails.carrier || selectedInvoiceDetails.company;
+        const carrierId = carrier?.id;
+        const carrierAssessments = carrierId
+            ? assessments.filter((item) => item.company?.id === carrierId)
+            : [];
+        const latestAssessment = carrierAssessments.length > 0
+            ? carrierAssessments[carrierAssessments.length - 1]
+            : null;
+        const creditLimit = carrier?.creditLimit ? Number(carrier.creditLimit) : null;
+        const currentUtilized = carrierId ? Number(utilizationMap[carrierId] || 0) : 0;
+        const remainingLimit = creditLimit !== null ? Math.max(0, creditLimit - currentUtilized) : null;
+        const todayStr = new Date().toISOString().slice(0, 10);
+        const isPastDue = Boolean(selectedInvoiceDetails.dueDate && selectedInvoiceDetails.dueDate < todayStr);
+        return {
+            verificationStatus: selectedInvoiceDetails.verificationStatus || "NOT_CHECKED",
+            dueDate: selectedInvoiceDetails.dueDate || "—",
+            isPastDue,
+            latestAssessment,
+            creditLimit,
+            currentUtilized,
+            remainingLimit
+        };
+    }, [selectedInvoiceDetails, assessments, utilizationMap]);
+
     useEffect(() => {
         let ignore = false;
-        Promise.all([getDeals(), getInvoices(), getPricingRules()])
-            .then(([dealData, invoiceData, rulesData]) => {
+        Promise.all([
+            getDeals(),
+            getInvoices(),
+            getPricingRules(),
+            getAssessments().catch(() => []),
+            getCompanyUtilization().catch(() => ({}))
+        ])
+            .then(([dealData, invoiceData, rulesData, assessmentData, utilizationData]) => {
                 if (ignore) return;
                 setDeals(dealData || []);
                 setInvoices(invoiceData || []);
+                setAssessments(assessmentData || []);
+                setUtilizationMap(utilizationData || {});
                 const rules = rulesData || [];
                 setPricingRules(rules);
                 if (rules.length > 0) {
@@ -198,6 +241,8 @@ function FactoringDealsPage() {
             advanceRatePercent: Number(advanceRatePercent),
             feeRatePercent: Number(feeRatePercent),
             status,
+            recourseType,
+            payoutReference: payoutReference.trim() || null,
             invoice: {
                 id: selectedInvoice
             },
@@ -222,8 +267,12 @@ function FactoringDealsPage() {
             }
             clearForm();
             setShowDealModal(false);
-            const refreshedDeals = await getDeals();
+            const [refreshedDeals, refreshedUtil] = await Promise.all([
+                getDeals(),
+                getCompanyUtilization().catch(() => ({}))
+            ]);
             setDeals(refreshedDeals);
+            setUtilizationMap(refreshedUtil || {});
             setSuccessMessage(t("Factoring deal saved successfully."));
             setTimeout(() => setSuccessMessage(""), 4000);
         } catch (error) {
@@ -251,6 +300,8 @@ function FactoringDealsPage() {
             )
         );
         setStatus(deal.status);
+        setRecourseType(deal.recourseType || "RECOURSE");
+        setPayoutReference(deal.payoutReference || "");
         setSelectedInvoice(deal.invoice?.id || "");
         setSelectedPricingRuleId(deal.pricingRule?.id || "CUSTOM");
         setErrorMessage("");
@@ -298,6 +349,8 @@ function FactoringDealsPage() {
             setFeeRatePercent("");
         }
         setStatus("PENDING");
+        setRecourseType("RECOURSE");
+        setPayoutReference("");
         setErrorMessage("");
         setShowDealModal(false);
     };
@@ -345,9 +398,11 @@ function FactoringDealsPage() {
                         t("Invoice Amount"),
                         t("Advance rate (%)"),
                         t("Financed Amount"),
+                        t("Holdback Reserve"),
                         t("Fee rate (%)"),
                         t("Fee"),
                         t("Net Disbursement"),
+                        t("Recourse Type"),
                         t("Status")
                     ]}
                     rows={deals.map((deal) => [
@@ -356,9 +411,11 @@ function FactoringDealsPage() {
                         deal.invoiceAmount,
                         deal.advanceRatePercent,
                         deal.financedAmount,
+                        deal.reserveAmount ?? Math.max(0, Number(deal.invoiceAmount || 0) - Number(deal.financedAmount || 0)).toFixed(2),
                         deal.feeRatePercent,
                         deal.fee,
                         deal.netDisbursement,
+                        deal.recourseType || "RECOURSE",
                         deal.status
                     ])}
                 />
@@ -486,6 +543,22 @@ function FactoringDealsPage() {
                                     </label>
 
                                     <label>
+                                        {t("Holdback Reserve")}
+                                        <input value={reserveAmount} readOnly />
+                                    </label>
+
+                                    <label>
+                                        {t("Recourse Type")}
+                                        <select
+                                            value={recourseType}
+                                            onChange={(event) => setRecourseType(event.target.value)}
+                                        >
+                                            <option value="RECOURSE">{t("RECOURSE")}</option>
+                                            <option value="NON_RECOURSE">{t("NON_RECOURSE")}</option>
+                                        </select>
+                                    </label>
+
+                                    <label>
                                         {t("Status")}
                                         <select
                                             value={status}
@@ -497,7 +570,47 @@ function FactoringDealsPage() {
                                             <option value="CLOSED">{t("CLOSED")}</option>
                                         </select>
                                     </label>
+
+                                    <label>
+                                        {t("Payout Reference")}
+                                        <input
+                                            type="text"
+                                            value={payoutReference}
+                                            onChange={(event) => setPayoutReference(event.target.value)}
+                                            placeholder={t("e.g. COOP-FT-2026-001")}
+                                            maxLength={120}
+                                        />
+                                    </label>
                                 </div>
+
+                                {selectedUnderwriting && (
+                                    <div className={`underwriting-banner ${selectedUnderwriting.isPastDue || selectedUnderwriting.verificationStatus === "REJECTED" || selectedUnderwriting.latestAssessment?.decision === "NO_BUY" ? "is-warning" : ""}`}>
+                                        <div className="underwriting-banner-title">
+                                            <strong>{t("Underwriting Snapshot")}</strong>
+                                            <span className={`status-pill status-pill-${String(selectedUnderwriting.verificationStatus).toLowerCase().replaceAll("_", "-")}`}>
+                                                {t(selectedUnderwriting.verificationStatus)}
+                                            </span>
+                                        </div>
+                                        <div className="underwriting-banner-grid">
+                                            <span>
+                                                <strong>{t("Due Date")}:</strong> {selectedUnderwriting.dueDate}
+                                                {selectedUnderwriting.isPastDue ? ` (${t("Past due")})` : ""}
+                                            </span>
+                                            <span>
+                                                <strong>{t("Credit Score")}:</strong>{" "}
+                                                {selectedUnderwriting.latestAssessment
+                                                    ? `${selectedUnderwriting.latestAssessment.score}/100 (${t(selectedUnderwriting.latestAssessment.decision)})`
+                                                    : t("Not assessed")}
+                                            </span>
+                                            <span>
+                                                <strong>{t("Remaining Limit")}:</strong>{" "}
+                                                {selectedUnderwriting.creditLimit !== null
+                                                    ? Number(selectedUnderwriting.remainingLimit).toLocaleString(undefined, { minimumFractionDigits: 2 })
+                                                    : t("Unlimited")}
+                                            </span>
+                                        </div>
+                                    </div>
+                                )}
                             </div>
                             <div className="modal-footer">
                                 <button
@@ -629,23 +742,23 @@ function FactoringDealsPage() {
                ========================================================= */}
             {viewingDeal && (
                 <div
-                    className="modal-backdrop"
+                    className="modal-backdrop printable-backdrop"
                     role="dialog"
                     aria-modal="true"
                     onClick={() => setViewingDeal(null)}
                 >
                     <div
-                        className="modal-container"
+                        className="modal-container printable-settlement-modal"
                         onClick={(e) => e.stopPropagation()}
                     >
                         <div className="modal-header">
                             <div>
-                                <h3>{t("Factoring Deal Details")}</h3>
+                                <h3>{t("Factoring Deal Settlement")}</h3>
                                 <p>{t("Invoice")}: #{viewingDeal.invoice?.invoiceNumber || "—"}</p>
                             </div>
                             <button
                                 type="button"
-                                className="modal-close-btn"
+                                className="modal-close-btn no-print"
                                 onClick={() => setViewingDeal(null)}
                                 aria-label="Close"
                             >
@@ -675,6 +788,21 @@ function FactoringDealsPage() {
                                 <div className="deal-metric-card deal-metric-highlight">
                                     <div className="deal-metric-label">{t("Estimated Net Disbursement")}</div>
                                     <div className="deal-metric-value">{money(viewingDeal.netDisbursement)} ETB</div>
+                                </div>
+                                <div className="deal-metric-card">
+                                    <div className="deal-metric-label">{t("Holdback Reserve")}</div>
+                                    <div className="deal-metric-value">
+                                        {money(
+                                            viewingDeal.reserveAmount
+                                            ?? Math.max(0, Number(viewingDeal.invoiceAmount || 0) - Number(viewingDeal.financedAmount || 0))
+                                        )} ETB
+                                    </div>
+                                </div>
+                                <div className="deal-metric-card">
+                                    <div className="deal-metric-label">{t("Recourse Type")}</div>
+                                    <div className="deal-metric-value" style={{ fontSize: "15px" }}>
+                                        {t(viewingDeal.recourseType || "RECOURSE")}
+                                    </div>
                                 </div>
                             </div>
 
@@ -743,16 +871,47 @@ function FactoringDealsPage() {
                                         {t(viewingDeal.status)}
                                     </span>
                                 </div>
+                                <div>
+                                    <span style={{ color: "var(--text-muted)", display: "block", fontSize: "11px", fontWeight: 700 }}>
+                                        {t("Payout Reference")}
+                                    </span>
+                                    <span style={{ fontWeight: 650 }}>
+                                        {viewingDeal.payoutReference || "—"}
+                                    </span>
+                                </div>
+                                <div>
+                                    <span style={{ color: "var(--text-muted)", display: "block", fontSize: "11px", fontWeight: 700 }}>
+                                        {t("Created by")}
+                                    </span>
+                                    <span style={{ fontWeight: 650 }}>
+                                        {viewingDeal.createdBy || "—"}
+                                    </span>
+                                </div>
+                                <div>
+                                    <span style={{ color: "var(--text-muted)", display: "block", fontSize: "11px", fontWeight: 700 }}>
+                                        {t("Approved / Disbursed by")}
+                                    </span>
+                                    <span style={{ fontWeight: 650 }}>
+                                        {viewingDeal.disbursedBy || viewingDeal.approvedBy || "—"}
+                                    </span>
+                                </div>
                             </div>
                         </div>
 
-                        <div className="modal-footer">
+                        <div className="modal-footer no-print">
                             <button
                                 type="button"
                                 className="button button-secondary"
                                 onClick={() => setViewingDeal(null)}
                             >
                                 {t("Close")}
+                            </button>
+                            <button
+                                type="button"
+                                className="button button-secondary"
+                                onClick={() => window.print()}
+                            >
+                                {t("Print Settlement")}
                             </button>
                             <button
                                 type="button"

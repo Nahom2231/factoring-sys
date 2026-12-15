@@ -2,12 +2,13 @@ package com.fiep.factoring_sys.factoring;
 
 import com.fiep.factoring_sys.invoice.Invoice;
 import jakarta.persistence.*;
+import jakarta.validation.constraints.DecimalMax;
+import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotNull;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.UUID;
-import jakarta.validation.constraints.DecimalMax;
-import jakarta.validation.constraints.DecimalMin;
 
 @Entity
 @Table(name = "factoring_deals")
@@ -16,7 +17,7 @@ public class FactoringDeal {
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
-    
+
     @Column(nullable = false)
     private BigDecimal invoiceAmount;
 
@@ -38,6 +39,25 @@ public class FactoringDeal {
 
     @Enumerated(EnumType.STRING)
     private FactoringStatus status;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "recourse_type")
+    private RecourseType recourseType = RecourseType.RECOURSE;
+
+    @Column(name = "created_by")
+    private String createdBy;
+
+    @Column(name = "approved_by")
+    private String approvedBy;
+
+    @Column(name = "disbursed_by")
+    private String disbursedBy;
+
+    @Column(name = "disbursed_at")
+    private LocalDateTime disbursedAt;
+
+    @Column(name = "payout_reference")
+    private String payoutReference;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "pricing_rule_id")
@@ -72,74 +92,129 @@ public class FactoringDeal {
         this.pricingRuleName = pricingRuleName;
     }
 
-   public BigDecimal getInvoiceAmount() {
-    return invoiceAmount;
-}
-
-public void setInvoiceAmount(BigDecimal invoiceAmount) {
-    this.invoiceAmount = invoiceAmount;
-}
-
-public BigDecimal getFinancedAmount() {
-    return financedAmount;
-}
-
-public void setFinancedAmount(BigDecimal financedAmount) {
-    this.financedAmount = financedAmount;
-}
-
-public BigDecimal getFee() {
-    return fee;
-}
-
-public void setFee(BigDecimal fee) {
-    this.fee = fee;
-}
-
-public BigDecimal getAdvanceRatePercent() {
-    return advanceRatePercent;
-}
-
-public void setAdvanceRatePercent(BigDecimal advanceRatePercent) {
-    this.advanceRatePercent = advanceRatePercent;
-}
-
-public BigDecimal getFeeRatePercent() {
-    return feeRatePercent;
-}
-
-public void setFeeRatePercent(BigDecimal feeRatePercent) {
-    this.feeRatePercent = feeRatePercent;
-}
-
-public BigDecimal getNetDisbursement() {
-    if (financedAmount == null || fee == null) {
-        return null;
+    public BigDecimal getInvoiceAmount() {
+        return invoiceAmount;
     }
-    return financedAmount.subtract(fee);
-}
 
-public FactoringStatus getStatus() {
-    return status;
-}
+    public void setInvoiceAmount(BigDecimal invoiceAmount) {
+        this.invoiceAmount = invoiceAmount;
+    }
 
-public void setStatus(FactoringStatus status) {
-    this.status = status;
-}
+    public BigDecimal getFinancedAmount() {
+        return financedAmount;
+    }
 
-public UUID getId() {
-    return id;
-}
+    public void setFinancedAmount(BigDecimal financedAmount) {
+        this.financedAmount = financedAmount;
+    }
 
-public void setId(UUID id) {
-    this.id = id;
-}
+    public BigDecimal getFee() {
+        return fee;
+    }
 
-public Invoice getInvoice() {
-    return invoice;
-}
+    public void setFee(BigDecimal fee) {
+        this.fee = fee;
+    }
 
-public void setInvoice(Invoice invoice) {
-    this.invoice = invoice;
-}
+    public BigDecimal getAdvanceRatePercent() {
+        return advanceRatePercent;
+    }
+
+    public void setAdvanceRatePercent(BigDecimal advanceRatePercent) {
+        this.advanceRatePercent = advanceRatePercent;
+    }
+
+    public BigDecimal getFeeRatePercent() {
+        return feeRatePercent;
+    }
+
+    public void setFeeRatePercent(BigDecimal feeRatePercent) {
+        this.feeRatePercent = feeRatePercent;
+    }
+
+    public BigDecimal getNetDisbursement() {
+        if (financedAmount == null || fee == null) {
+            return null;
+        }
+        return financedAmount.subtract(fee);
+    }
+
+    public BigDecimal getReserveAmount() {
+        if (invoiceAmount == null || financedAmount == null) {
+            return null;
+        }
+        return invoiceAmount.subtract(financedAmount).max(BigDecimal.ZERO);
+    }
+
+    public FactoringStatus getStatus() {
+        return status;
+    }
+
+    public void setStatus(FactoringStatus status) {
+        this.status = status;
+    }
+
+    public RecourseType getRecourseType() {
+        return recourseType != null ? recourseType : RecourseType.RECOURSE;
+    }
+
+    public void setRecourseType(RecourseType recourseType) {
+        this.recourseType = recourseType != null ? recourseType : RecourseType.RECOURSE;
+    }
+
+    public String getCreatedBy() {
+        return createdBy;
+    }
+
+    public void setCreatedBy(String createdBy) {
+        this.createdBy = createdBy;
+    }
+
+    public String getApprovedBy() {
+        return approvedBy;
+    }
+
+    public void setApprovedBy(String approvedBy) {
+        this.approvedBy = approvedBy;
+    }
+
+    public String getDisbursedBy() {
+        return disbursedBy;
+    }
+
+    public void setDisbursedBy(String disbursedBy) {
+        this.disbursedBy = disbursedBy;
+    }
+
+    public LocalDateTime getDisbursedAt() {
+        return disbursedAt;
+    }
+
+    public void setDisbursedAt(LocalDateTime disbursedAt) {
+        this.disbursedAt = disbursedAt;
+    }
+
+    public String getPayoutReference() {
+        return payoutReference;
+    }
+
+    public void setPayoutReference(String payoutReference) {
+        this.payoutReference = payoutReference;
+    }
+
+    public UUID getId() {
+        return id;
+    }
+
+    public void setId(UUID id) {
+        this.id = id;
+    }
+
+    public Invoice getInvoice() {
+        return invoice;
+    }
+
+    public void setInvoice(Invoice invoice) {
+        this.invoice = invoice;
+    }
 }

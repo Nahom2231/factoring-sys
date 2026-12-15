@@ -1,8 +1,9 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import AppIcon from "../components/AppIcon";
 import {
     createPayment,
     deletePayment,
+    fetchPaymentReceiptBlob,
     getPaymentCollections,
     sweepOverduePayments,
     updatePayment,
@@ -11,6 +12,7 @@ import {
 import { getDeals } from "../services/factoringDealService";
 import { useLanguage } from "../context/LanguageContext";
 import CsvExportButton from "../components/CsvExportButton";
+import DocumentViewerModal from "../components/DocumentViewerModal";
 
 const messageFrom = (error) =>
     error.response?.data?.message || error.message || "Something went wrong. Please try again.";
@@ -42,6 +44,11 @@ function PaymentsPage() {
     const [status, setStatus] = useState("PENDING");
     const [selectedDeal, setSelectedDeal] = useState("");
     const [editingId, setEditingId] = useState(null);
+    const [viewingReceiptPayment, setViewingReceiptPayment] = useState(null);
+    const loadReceiptBlob = useCallback(
+        () => fetchPaymentReceiptBlob(viewingReceiptPayment.id),
+        [viewingReceiptPayment]
+    );
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
     const [sweeping, setSweeping] = useState(false);
@@ -506,6 +513,14 @@ function PaymentsPage() {
                                                     }}
                                                 />
                                             </label>
+                                            {payment.receiptUploaded && (
+                                                <button
+                                                    type="button"
+                                                    onClick={() => setViewingReceiptPayment(payment)}
+                                                >
+                                                    {t("View receipt")}
+                                                </button>
+                                            )}
                                         </div>
                                     </td>
                                 </tr>
@@ -514,6 +529,16 @@ function PaymentsPage() {
                     </table>
                 </div>
             </section>
+
+            {viewingReceiptPayment && (
+                <DocumentViewerModal
+                    title="Payment receipt"
+                    subtitle={`${t("Invoice")} #${viewingReceiptPayment.invoiceNumber || "—"}`}
+                    filename={`receipt-${viewingReceiptPayment.invoiceNumber || viewingReceiptPayment.id}`}
+                    loadBlob={loadReceiptBlob}
+                    onClose={() => setViewingReceiptPayment(null)}
+                />
+            )}
         </section>
     );
 }

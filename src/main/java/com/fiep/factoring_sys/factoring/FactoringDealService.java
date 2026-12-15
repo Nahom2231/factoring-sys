@@ -14,12 +14,17 @@ import com.fiep.factoring_sys.pricing.PricingRule;
 import com.fiep.factoring_sys.pricing.PricingRuleRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -71,9 +76,21 @@ public class FactoringDealService {
         if (deal.getStatus() == null) {
             deal.setStatus(FactoringStatus.PENDING);
         }
+        if (deal.getRecourseType() == null) {
+            deal.setRecourseType(RecourseType.RECOURSE);
+        }
 
         calculateAmounts(deal);
         enforceUnderwritingGuardrails(deal, deal.getInvoice(), null);
+
+        String actor = currentAuthenticatedUsername();
+        if (actor != null) {
+            if (deal.getCreatedBy() == null || deal.getCreatedBy().isBlank()) {
+                deal.setCreatedBy(actor);
+            }
+            stampLifecycleActors(deal, actor);
+        }
+
         FactoringDeal saved = repository.save(deal);
         FactoringStatus statusForAudit = saved != null ? saved.getStatus() : deal.getStatus();
         logAudit("CREATE DEAL (" + statusForAudit + ")");
@@ -88,14 +105,31 @@ public class FactoringDealService {
         FactoringDeal existing = repository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Deal not found"));
 
+        FactoringStatus previousStatus = existing.getStatus();
         existing.setStatus(updatedDeal.getStatus());
         existing.setInvoice(updatedDeal.getInvoice());
         existing.setPricingRule(updatedDeal.getPricingRule());
         existing.setPricingRuleName(updatedDeal.getPricingRuleName());
         existing.setAdvanceRatePercent(updatedDeal.getAdvanceRatePercent());
         existing.setFeeRatePercent(updatedDeal.getFeeRatePercent());
+        if (updatedDeal.getRecourseType() != null) {
+            existing.setRecourseType(updatedDeal.getRecourseType());
+        }
+        if (updatedDeal.getPayoutReference() != null) {
+            String trimmedRef = updatedDeal.getPayoutReference().trim();
+            existing.setPayoutReference(trimmedRef.isEmpty() ? null : trimmedRef);
+        }
         calculateAmounts(existing);
+        enforceMakerChecker(existing, previousStatus);
         enforceUnderwritingGuardrails(existing, existing.getInvoice(), id);
+
+        String actor = currentAuthenticatedUsername();
+        if (actor != null) {
+            if (existing.getCreatedBy() == null || existing.getCreatedBy().isBlank()) {
+                existing.setCreatedBy(actor);
+            }
+            stampLifecycleActors(existing, actor);
+        }
 
         FactoringDeal saved = repository.save(existing);
         FactoringStatus statusForAudit = saved != null ? saved.getStatus() : existing.getStatus();
@@ -219,6 +253,12 @@ public class FactoringDealService {
                     "Rejected invoices cannot be approved or disbursed.");
         }
 
+        if (invoice.getDueDate() != null && invoice.getDueDate().isBefore(LocalDate.now())) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Past-due invoices cannot be approved or disbursed.");
+        }
+
         Map<UUID, Company> linkedCompanies = new LinkedHashMap<>();
         addLinkedCompany(linkedCompanies, invoice.getCarrier());
         addLinkedCompany(linkedCompanies, invoice.getShipper());
@@ -255,6 +295,54 @@ public class FactoringDealService {
                 }
             }
         }
+    }
+
+    private void enforceMakerChecker(FactoringDeal deal, FactoringStatus previousStatus) {
+        FactoringStatus targetStatus = deal.getStatus();
+        if (targetStatus != FactoringStatus.APPROVED && targetStatus != FactoringStatus.DISBURSED) {
+            return;
+        }
+        if (targetStatus == previousStatus) {
+            return;
+        }
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth == null || !auth.isAuthenticated() || auth instanceof AnonymousAuthenticationToken) {
+            return;
+        }
+        boolean isAdmin = auth.getAuthorities().stream()
+                .anyMatch(authority -> "ROLE_ADMIN".equals(authority.getAuthority()));
+        if (!isAdmin
+                && deal.getCreatedBy() != null
+                && deal.getCreatedBy().equalsIgnoreCase(auth.getName())) {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "Maker-checker control: another officer or an Admin must approve or disburse a deal you created.");
+        }
+    }
+
+    private void stampLifecycleActors(FactoringDeal deal, String actor) {
+        if (deal.getStatus() == FactoringStatus.APPROVED && (deal.getApprovedBy() == null || deal.getApprovedBy().isBlank())) {
+            deal.setApprovedBy(actor);
+        }
+        if (deal.getStatus() == FactoringStatus.DISBURSED) {
+            if (deal.getApprovedBy() == null || deal.getApprovedBy().isBlank()) {
+                deal.setApprovedBy(actor);
+            }
+            if (deal.getDisbursedBy() == null || deal.getDisbursedBy().isBlank()) {
+                deal.setDisbursedBy(actor);
+            }
+            if (deal.getDisbursedAt() == null) {
+                deal.setDisbursedAt(LocalDateTime.now());
+            }
+        }
+    }
+
+    private String currentAuthenticatedUsername() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth == null || !auth.isAuthenticated() || auth instanceof AnonymousAuthenticationToken) {
+            return null;
+        }
+        return auth.getName();
     }
 
     private void addLinkedCompany(Map<UUID, Company> map, Company company) {

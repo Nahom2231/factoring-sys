@@ -113,3 +113,13 @@ export const uploadReceipt =
             }
         });
 };
+
+export const fetchPaymentReceiptBlob = async (id) => {
+    const response = await axios.get(`/payments/${id}/receipt`, {
+        responseType: "blob",
+        headers: {
+            Authorization: `Bearer ${getToken()}`
+        }
+    });
+    return response.data;
+};

@@ -30,6 +30,16 @@ export const getCompanyOptions = async () => {
     return response.data;
 };
 
+export const getCompanyUtilization = async () => {
+    const response = await axios.get("/companies/utilization", {
+        headers: {
+            Authorization: `Bearer ${getToken()}`
+        }
+    });
+
+    return response.data;
+};
+
 export const createCompany =
     async (company) => {
 
