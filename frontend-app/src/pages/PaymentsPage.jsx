@@ -131,6 +131,10 @@ function PaymentsPage() {
 
     const availableDeals = deals;
     const selectedDealDetails = deals.find((deal) => deal.id === selectedDeal);
+    const todayIso = new Date().toISOString().slice(0, 10);
+    const selectedDealDaysLate = selectedDealDetails?.invoice?.dueDate && selectedDealDetails.invoice.dueDate < todayIso
+        ? Math.max(0, Math.round((new Date(`${todayIso}T00:00:00`) - new Date(`${selectedDealDetails.invoice.dueDate}T00:00:00`)) / 86400000))
+        : 0;
     const receivedForSelectedDeal = selectedDeal
         ? payments
             .filter((payment) =>
@@ -361,9 +365,16 @@ function PaymentsPage() {
                                         {deal.invoice?.invoiceNumber || `Deal ${deal.id.slice(0, 8)}`}
                                         {" · "}
                                         {formatAmount(deal.invoiceAmount)}
+                                        {deal.invoice?.dueDate ? ` · ${t("Due Date")}: ${deal.invoice.dueDate}` : ""}
+                                        {deal.invoice?.dueDate && deal.invoice.dueDate < todayIso ? ` (${t("Overdue")})` : ""}
                                     </option>
                                 ))}
                             </select>
+                            {selectedDealDaysLate > 0 && status === "PENDING" && (
+                                <small className="payment-late-days">
+                                    {t("Invoice due date has passed")} ({selectedDealDaysLate} {t("days")}) — {t("saving will mark this payment overdue")}.
+                                </small>
+                            )}
                         </label>
                         <label>
                             {t("Amount")}

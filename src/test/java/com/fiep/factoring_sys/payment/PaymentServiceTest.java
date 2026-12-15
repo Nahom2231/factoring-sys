@@ -174,6 +174,40 @@ class PaymentServiceTest {
         verify(auditLogService).log("finance@company.com", "AUTO-CLOSE DEAL: INV-9001");
     }
 
+    @Test
+    void marksPendingPaymentOverdueOnCreateWhenInvoiceDueDateIsPast() {
+        Payment payment = paymentDueOn(LocalDate.now().minusDays(4));
+        when(factoringDealRepository.findById(payment.getFactoringDeal().getId()))
+                .thenReturn(Optional.of(payment.getFactoringDeal()));
+        when(repository.save(payment)).thenReturn(payment);
+
+        Payment result = paymentService.createPayment(payment);
+
+        assertEquals(PaymentStatus.OVERDUE, result.getStatus());
+    }
+
+    @Test
+    void sweepCreatesOverduePaymentForDisbursedDealPastDueWithoutPayments() {
+        Payment missingPaymentTemplate = paymentDueOn(LocalDate.now().minusDays(5));
+        FactoringDeal deal = missingPaymentTemplate.getFactoringDeal();
+        deal.setStatus(FactoringStatus.DISBURSED);
+
+        when(repository.findAll()).thenReturn(List.of());
+        when(factoringDealRepository.findAll()).thenReturn(List.of(deal));
+        when(auditLogService.getCurrentUser()).thenReturn("finance@company.com");
+
+        long sweptCount = paymentService.sweepOverduePayments();
+
+        assertEquals(1, sweptCount);
+        verify(repository).saveAll(org.mockito.ArgumentMatchers.argThat(saved -> {
+            Payment created = saved.iterator().next();
+            return created.getStatus() == PaymentStatus.OVERDUE
+                    && created.getAmount().compareTo(new BigDecimal("1000.00")) == 0
+                    && created.getFactoringDeal().getId().equals(deal.getId());
+        }));
+        verify(auditLogService).log("finance@company.com", "SWEPT 1 OVERDUE PAYMENTS");
+    }
+
     private Payment paymentDueOn(LocalDate dueDate) {
         Company company = new Company();
         company.setCompanyName("Northwind Shippers");

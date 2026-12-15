@@ -556,7 +556,9 @@ const amTranslations = {
     "Print Settlement": "ማጠቃለያ አትም",
     "This document matches an already uploaded invoice.": "ይህ ሰነድ ቀደም ሲል ከተጫነ ደረሰኝ ጋር ተመሳሳይ ነው።",
     "Past-due invoices cannot be approved or disbursed.": "ጊዜያቸው ያለፈባቸው ደረሰኞችን ማጽደቅ ወይም መክፈል አይቻልም።",
-    "Admin accounts must be created by an existing Admin unless the email includes 'admin'.": "ኢሜይሉ 'admin' ካልያዘ በስተቀር የአስተዳዳሪ መለያዎች በነባር አስተዳዳሪ መፈጠር አለባቸው።"
+    "Admin accounts must be created by an existing Admin unless the email includes 'admin'.": "ኢሜይሉ 'admin' ካልያዘ በስተቀር የአስተዳዳሪ መለያዎች በነባር አስተዳዳሪ መፈጠር አለባቸው።",
+    "Invoice due date has passed": "የደረሰኙ የመክፈያ ቀን አልፏል",
+    "saving will mark this payment overdue": "ሲቀመጥ ይህ ክፍያ ጊዜው እንዳለፈበት ይመዘገባል"
 };
 
 const omTranslations = {
@@ -1114,7 +1116,9 @@ const omTranslations = {
     "Print Settlement": "Cuunfaa maxxansi",
     "This document matches an already uploaded invoice.": "Sanadni kun nagahee duraan olkaa'ame waliin walfakkaata.",
     "Past-due invoices cannot be approved or disbursed.": "Nagaheewwan yeroon isaanii darbe mirkaneessuun ykn kaffaluun hin danda'amu.",
-    "Admin accounts must be created by an existing Admin unless the email includes 'admin'.": "Imeeliin 'admin' of keessaa qabaachuu baannaan, herrega Admin bulchaa jiruun uumamuu qaba."
+    "Admin accounts must be created by an existing Admin unless the email includes 'admin'.": "Imeeliin 'admin' of keessaa qabaachuu baannaan, herrega Admin bulchaa jiruun uumamuu qaba.",
+    "Invoice due date has passed": "Guyyaan dhumaa kaffaltii nagahee darbeera",
+    "saving will mark this payment overdue": "yoo olkaawame kaffaltiin kun yeroon darbe jedhamee galmaa'a"
 };
 
 export function LanguageProvider({ children }) {

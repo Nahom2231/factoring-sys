@@ -2,21 +2,26 @@ package com.fiep.factoring_sys.payment;
 
 import com.fiep.factoring_sys.audit.AuditLogService;
 import com.fiep.factoring_sys.company.Company;
+import com.fiep.factoring_sys.exception.ResourceNotFoundException;
 import com.fiep.factoring_sys.factoring.FactoringDeal;
 import com.fiep.factoring_sys.factoring.FactoringDealRepository;
 import com.fiep.factoring_sys.factoring.FactoringStatus;
 import com.fiep.factoring_sys.invoice.Invoice;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
-import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
-import com.fiep.factoring_sys.exception.ResourceNotFoundException;
-import org.springframework.http.HttpStatus;
-import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class PaymentService {
@@ -35,15 +40,15 @@ public class PaymentService {
         this.auditLogService = auditLogService;
     }
 
-    public Payment createPayment(
-            Payment payment) {
-
+    public Payment createPayment(Payment payment) {
         if (payment.getStatus() == null) {
             payment.setStatus(PaymentStatus.PENDING);
         }
 
         FactoringDeal deal = loadDeal(payment.getFactoringDeal());
         payment.setFactoringDeal(deal);
+        normalizeStatusAndDate(payment);
+
         BigDecimal totalReceived = validateReceivedTotal(payment, null);
         Payment saved = repository.save(payment);
         autoCloseDealIfSettled(deal, totalReceived);
@@ -51,7 +56,6 @@ public class PaymentService {
     }
 
     public List<Payment> getAllPayments() {
-
         return repository.findAll();
     }
 
@@ -66,82 +70,121 @@ public class PaymentService {
 
     public long sweepOverduePayments() {
         LocalDate today = LocalDate.now();
-        List<Payment> overduePayments = repository.findAll().stream()
-                .filter(payment -> payment.getStatus() == PaymentStatus.PENDING)
-                .filter(payment -> {
-                    LocalDate expectedDate = getExpectedDate(payment);
-                    return expectedDate != null && expectedDate.isBefore(today);
-                })
-                .toList();
+        List<Payment> existingPayments = repository.findAll();
+        List<Payment> overdueToSave = new ArrayList<>();
 
-        if (overduePayments.isEmpty()) {
+        Set<UUID> dealsWithOpenCollections = new HashSet<>();
+        Map<UUID, BigDecimal> receivedByDeal = new HashMap<>();
+
+        for (Payment payment : existingPayments) {
+            FactoringDeal deal = payment.getFactoringDeal();
+            UUID dealId = deal == null ? null : deal.getId();
+            if (dealId != null) {
+                if (payment.getStatus() == PaymentStatus.RECEIVED && payment.getAmount() != null) {
+                    receivedByDeal.merge(dealId, payment.getAmount(), BigDecimal::add);
+                } else if (payment.getStatus() == PaymentStatus.PENDING
+                        || payment.getStatus() == PaymentStatus.OVERDUE) {
+                    dealsWithOpenCollections.add(dealId);
+                }
+            }
+
+            if (payment.getStatus() == PaymentStatus.PENDING) {
+                LocalDate expectedDate = getExpectedDate(payment);
+                if (expectedDate != null && expectedDate.isBefore(today)) {
+                    payment.setStatus(PaymentStatus.OVERDUE);
+                    payment.setPaymentDate(null);
+                    overdueToSave.add(payment);
+                }
+            }
+        }
+
+        List<FactoringDeal> deals = factoringDealRepository.findAll();
+        if (deals != null) {
+            for (FactoringDeal deal : deals) {
+                if (deal == null || deal.getId() == null) {
+                    continue;
+                }
+                FactoringStatus dealStatus = deal.getStatus();
+                if (dealStatus != FactoringStatus.APPROVED && dealStatus != FactoringStatus.DISBURSED) {
+                    continue;
+                }
+                Invoice invoice = deal.getInvoice();
+                LocalDate dueDate = invoice == null ? null : invoice.getDueDate();
+                if (dueDate == null || !dueDate.isBefore(today)) {
+                    continue;
+                }
+                if (dealsWithOpenCollections.contains(deal.getId())) {
+                    continue;
+                }
+
+                BigDecimal financed = deal.getFinancedAmount();
+                if (financed == null || financed.signum() <= 0) {
+                    continue;
+                }
+                BigDecimal alreadyReceived = receivedByDeal.getOrDefault(deal.getId(), BigDecimal.ZERO);
+                BigDecimal remaining = financed.subtract(alreadyReceived);
+                if (remaining.signum() > 0) {
+                    Payment generated = new Payment();
+                    generated.setFactoringDeal(deal);
+                    generated.setAmount(remaining);
+                    generated.setStatus(PaymentStatus.OVERDUE);
+                    overdueToSave.add(generated);
+                }
+            }
+        }
+
+        if (overdueToSave.isEmpty()) {
             return 0;
         }
 
-        overduePayments.forEach(payment -> payment.setStatus(PaymentStatus.OVERDUE));
-        repository.saveAll(overduePayments);
+        repository.saveAll(overdueToSave);
         auditLogService.log(
                 auditLogService.getCurrentUser(),
-                "SWEPT " + overduePayments.size() + " OVERDUE PAYMENTS");
-        return overduePayments.size();
+                "SWEPT " + overdueToSave.size() + " OVERDUE PAYMENTS");
+        return overdueToSave.size();
     }
 
     public Payment getPaymentById(UUID id) {
+        return repository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Payment not found"));
+    }
 
-    return repository.findById(id)
-            .orElseThrow(() ->
-                    new ResourceNotFoundException(
-                            "Payment not found"));
-   }
+    public Payment updatePayment(UUID id, Payment updatedPayment) {
+        Payment existing = repository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Payment not found"));
 
-   public Payment updatePayment(
-        UUID id,
-        Payment updatedPayment) {
+        existing.setAmount(updatedPayment.getAmount());
+        existing.setPaymentDate(updatedPayment.getPaymentDate());
+        existing.setStatus(updatedPayment.getStatus() != null
+                ? updatedPayment.getStatus()
+                : PaymentStatus.PENDING);
 
-    Payment existing =
-            repository.findById(id)
-                    .orElseThrow(() ->
-                            new ResourceNotFoundException(
-                                    "Payment not found"));
+        FactoringDeal deal = loadDeal(updatedPayment.getFactoringDeal());
+        existing.setFactoringDeal(deal);
+        normalizeStatusAndDate(existing);
 
-    existing.setAmount(
-            updatedPayment.getAmount());
+        BigDecimal totalReceived = validateReceivedTotal(existing, id);
+        Payment saved = repository.save(existing);
+        autoCloseDealIfSettled(deal, totalReceived);
+        return saved;
+    }
 
-    existing.setPaymentDate(
-            updatedPayment.getPaymentDate());
+    public void deletePayment(UUID id) {
+        Payment payment = repository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Payment not found"));
+        repository.delete(payment);
+    }
 
-    existing.setStatus(
-            updatedPayment.getStatus());
-
-    FactoringDeal deal = loadDeal(updatedPayment.getFactoringDeal());
-    existing.setFactoringDeal(deal);
-
-    BigDecimal totalReceived = validateReceivedTotal(existing, id);
-    Payment saved = repository.save(existing);
-    autoCloseDealIfSettled(deal, totalReceived);
-    return saved;
-}
-   public void deletePayment(
-        UUID id) {
-
-    Payment payment =
-            repository.findById(id)
-                    .orElseThrow(() ->
-                            new ResourceNotFoundException(
-                                    "Payment not found"));
-
-    repository.delete(payment);
-}
-
-   public Payment save(Payment payment) {
-
-    return repository.save(payment);
-   }
+    public Payment save(Payment payment) {
+        return repository.save(payment);
+    }
 
     private PaymentCollectionItem toCollectionItem(Payment payment) {
         FactoringDeal deal = payment.getFactoringDeal();
         Invoice invoice = deal == null ? null : deal.getInvoice();
         Company company = invoice == null ? null : invoice.getCompany();
+        String carrierDisplay = resolveCarrierDisplay(company, invoice);
+        String shipperDisplay = resolveShipperDisplay(invoice);
         LocalDate expectedDate = invoice == null ? null : invoice.getDueDate();
         LocalDate receivedDate = payment.getPaymentDate();
         BigDecimal receivedForDeal = deal == null
@@ -150,28 +193,32 @@ public class PaymentService {
                         deal.getId(),
                         PaymentStatus.RECEIVED,
                         null);
+        if (receivedForDeal == null) {
+            receivedForDeal = BigDecimal.ZERO;
+        }
         BigDecimal financedAmount = deal == null || deal.getFinancedAmount() == null
                 ? BigDecimal.ZERO
                 : deal.getFinancedAmount();
         BigDecimal remainingBalance = financedAmount.subtract(receivedForDeal)
                 .max(BigDecimal.ZERO);
-        long daysLate = 0;
 
+        long daysLate = 0;
         if (expectedDate != null) {
-            LocalDate comparisonDate = receivedDate != null
-                    ? receivedDate
-                    : LocalDate.now();
-            daysLate = Math.max(0, ChronoUnit.DAYS.between(
-                    expectedDate,
-                    comparisonDate));
+            if (payment.getStatus() == PaymentStatus.RECEIVED) {
+                if (receivedDate != null) {
+                    daysLate = Math.max(0, ChronoUnit.DAYS.between(expectedDate, receivedDate));
+                }
+            } else {
+                daysLate = Math.max(0, ChronoUnit.DAYS.between(expectedDate, LocalDate.now()));
+            }
         }
 
         return new PaymentCollectionItem(
                 payment.getId(),
                 deal == null ? null : deal.getId(),
                 invoice == null ? null : invoice.getInvoiceNumber(),
-                company == null ? null : company.getCompanyName(),
-                invoice == null ? null : invoice.getBuyerName(),
+                carrierDisplay,
+                shipperDisplay,
                 payment.getAmount(),
                 receivedForDeal,
                 financedAmount,
@@ -180,8 +227,46 @@ public class PaymentService {
                 receivedDate,
                 daysLate,
                 payment.getStatus(),
-                payment.getReceiptPath() != null
-                        && !payment.getReceiptPath().isBlank());
+                payment.getReceiptPath() != null && !payment.getReceiptPath().isBlank());
+    }
+
+    private void normalizeStatusAndDate(Payment payment) {
+        if (payment.getStatus() == PaymentStatus.RECEIVED) {
+            if (payment.getPaymentDate() == null) {
+                payment.setPaymentDate(LocalDate.now());
+            }
+            return;
+        }
+
+        payment.setPaymentDate(null);
+        if (payment.getStatus() == PaymentStatus.PENDING) {
+            LocalDate expectedDate = getExpectedDate(payment);
+            if (expectedDate != null && expectedDate.isBefore(LocalDate.now())) {
+                payment.setStatus(PaymentStatus.OVERDUE);
+            }
+        }
+    }
+
+    private String resolveCarrierDisplay(Company company, Invoice invoice) {
+        if (company != null) {
+            if (company.getTradeName() != null && !company.getTradeName().isBlank()) {
+                return company.getTradeName();
+            }
+            if (company.getCompanyName() != null && !company.getCompanyName().isBlank()) {
+                return company.getCompanyName();
+            }
+        }
+        return invoice != null ? invoice.getCarrierName() : null;
+    }
+
+    private String resolveShipperDisplay(Invoice invoice) {
+        if (invoice == null) {
+            return null;
+        }
+        if (invoice.getShipperName() != null && !invoice.getShipperName().isBlank()) {
+            return invoice.getShipperName();
+        }
+        return invoice.getBuyerName();
     }
 
     private LocalDate getExpectedDate(Payment payment) {
