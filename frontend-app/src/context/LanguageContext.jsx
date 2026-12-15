@@ -1,4 +1,5 @@
-import { createContext, useContext, useEffect, useMemo, useState } from "react";
+import { useContext, useEffect, useMemo, useState } from "react";
+import LanguageContext from "./language-context";
 
 const amTranslations = {
     "FIEP home": "የFIEP መነሻ",
@@ -1116,8 +1117,6 @@ const omTranslations = {
     "Admin accounts must be created by an existing Admin unless the email includes 'admin'.": "Imeeliin 'admin' of keessaa qabaachuu baannaan, herrega Admin bulchaa jiruun uumamuu qaba."
 };
 
-const LanguageContext = createContext(null);
-
 export function LanguageProvider({ children }) {
     const [language, setLanguage] = useState(() => {
         const saved = localStorage.getItem("fiep-language");
@@ -1212,9 +1211,5 @@ export function LanguageProvider({ children }) {
 
 // eslint-disable-next-line react-refresh/only-export-components
 export function useLanguage() {
-    const context = useContext(LanguageContext);
-    if (!context) {
-        throw new Error("useLanguage must be used within LanguageProvider");
-    }
-    return context;
+    return useContext(LanguageContext);
 }
