@@ -49,8 +49,12 @@ function MainLayout({ children }) {
                 wakeUpBackend();
             }
         };
+        const keepAliveTimer = window.setInterval(onVisible, 10 * 60 * 1000);
         document.addEventListener("visibilitychange", onVisible);
-        return () => document.removeEventListener("visibilitychange", onVisible);
+        return () => {
+            window.clearInterval(keepAliveTimer);
+            document.removeEventListener("visibilitychange", onVisible);
+        };
     }, []);
 
     const toggleTheme = () => {

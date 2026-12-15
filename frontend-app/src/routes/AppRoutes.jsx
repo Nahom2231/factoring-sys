@@ -1,30 +1,74 @@
-import { Navigate, Route, Routes } from "react-router-dom";
+import { Suspense, lazy, useEffect, useState } from "react";
+import { Navigate, Route, Routes, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/useAuth";
 import { useLanguage } from "../context/LanguageContext";
 import MainLayout from "../layouts/MainLayout";
-import AuditLogsPage from "../pages/AuditLogsPage";
-import ApiKeysPage from "../pages/ApiKeysPage";
-import AdminUsersPage from "../pages/AdminUsersPage";
-import CompaniesPage from "../pages/CompaniesPage";
-import CreditAssessmentsPage from "../pages/CreditAssessmentsPage";
-import DashboardPage from "../pages/DashboardPage";
-import FactoringDealsPage from "../pages/FactoringDealPage";
-import InvoicesPage from "../pages/InvoicesPage";
-import LoginPage from "../pages/LoginPage";
-import PaymentsPage from "../pages/PaymentsPage";
-import RegisterPage from "../pages/RegisterPage";
-import ForgotPasswordPage from "../pages/ForgotPasswordPage";
-import ResetPasswordPage from "../pages/ResetPasswordPage";
+
+const AuditLogsPage = lazy(() => import("../pages/AuditLogsPage"));
+const ApiKeysPage = lazy(() => import("../pages/ApiKeysPage"));
+const AdminUsersPage = lazy(() => import("../pages/AdminUsersPage"));
+const CompaniesPage = lazy(() => import("../pages/CompaniesPage"));
+const CreditAssessmentsPage = lazy(() => import("../pages/CreditAssessmentsPage"));
+const DashboardPage = lazy(() => import("../pages/DashboardPage"));
+const FactoringDealsPage = lazy(() => import("../pages/FactoringDealPage"));
+const InvoicesPage = lazy(() => import("../pages/InvoicesPage"));
+const LoginPage = lazy(() => import("../pages/LoginPage"));
+const PaymentsPage = lazy(() => import("../pages/PaymentsPage"));
+const RegisterPage = lazy(() => import("../pages/RegisterPage"));
+const ForgotPasswordPage = lazy(() => import("../pages/ForgotPasswordPage"));
+const ResetPasswordPage = lazy(() => import("../pages/ResetPasswordPage"));
+
+function PageFallback() {
+    return (
+        <div className="full-page-state" role="status">
+            <span className="loading-spinner" />
+        </div>
+    );
+}
 
 function ProtectedPage({ children, allowedRoles }) {
-    const { user, loading, error, isAuthenticated, retryUserLoad } = useAuth();
+    const { user, loading, error, isAuthenticated, logout, retryUserLoad } = useAuth();
     const { t } = useLanguage();
+    const navigate = useNavigate();
+    const [slowWake, setSlowWake] = useState(false);
+
+    useEffect(() => {
+        if (!loading) {
+            return undefined;
+        }
+        const timer = window.setTimeout(() => setSlowWake(true), 4000);
+        return () => window.clearTimeout(timer);
+    }, [loading]);
+
+    const handleRetry = () => {
+        setSlowWake(false);
+        retryUserLoad();
+    };
+
+    const handleBackToSignIn = () => {
+        logout();
+        navigate("/", { replace: true });
+    };
 
     if (loading) {
         return (
             <div className="full-page-state" role="status">
                 <span className="loading-spinner" />
                 <span>{t("Preparing your secure workspace…")}</span>
+                {slowWake && (
+                    <>
+                        <p className="workspace-loading-note">
+                            {t("Waking up the server—this can take up to a minute after inactivity…")}
+                        </p>
+                        <button
+                            type="button"
+                            className="button button-secondary"
+                            onClick={handleBackToSignIn}
+                        >
+                            {t("Back to sign in")}
+                        </button>
+                    </>
+                )}
             </div>
         );
     }
@@ -37,9 +81,14 @@ function ProtectedPage({ children, allowedRoles }) {
         return (
             <div className="full-page-state" role="alert">
                 <p>{t(error || "Unable to verify your account.")}</p>
-                <button className="button button-primary" onClick={retryUserLoad}>
-                    {t("Retry")}
-                </button>
+                <div className="full-page-actions">
+                    <button type="button" className="button button-primary" onClick={handleRetry}>
+                        {t("Retry")}
+                    </button>
+                    <button type="button" className="button button-secondary" onClick={handleBackToSignIn}>
+                        {t("Back to sign in")}
+                    </button>
+                </div>
             </div>
         );
     }
@@ -57,91 +106,93 @@ function ProtectedPage({ children, allowedRoles }) {
 
 function AppRoutes() {
     return (
-        <Routes>
-            <Route path="/" element={<LoginPage />} />
-            <Route path="/register" element={<RegisterPage />} />
-            <Route path="/forgot-password" element={<ForgotPasswordPage />} />
-            <Route path="/reset-password" element={<ResetPasswordPage />} />
-            <Route
-                path="/dashboard"
-                element={
-                    <ProtectedPage>
-                        <DashboardPage />
-                    </ProtectedPage>
-                }
-            />
-            <Route
-                path="/companies"
-                element={
-                    <ProtectedPage allowedRoles={["ADMIN"]}>
-                        <CompaniesPage />
-                    </ProtectedPage>
-                }
-            />
-            <Route
-                path="/invoices"
-                element={
-                    <ProtectedPage>
-                        <InvoicesPage />
-                    </ProtectedPage>
-                }
-            />
-            <Route
-                path="/payments"
-                element={
-                    <ProtectedPage allowedRoles={["ADMIN", "FINANCE_OFFICER"]}>
-                        <PaymentsPage />
-                    </ProtectedPage>
-                }
-            />
-            <Route
-                path="/audit"
-                element={
-                    <ProtectedPage allowedRoles={["ADMIN"]}>
-                        <AuditLogsPage />
-                    </ProtectedPage>
-                }
-            />
-            <Route
-                path="/api-keys"
-                element={
-                    <ProtectedPage allowedRoles={["ADMIN"]}>
-                        <ApiKeysPage />
-                    </ProtectedPage>
-                }
-            />
-            <Route
-                path="/users"
-                element={
-                    <ProtectedPage allowedRoles={["ADMIN"]}>
-                        <AdminUsersPage />
-                    </ProtectedPage>
-                }
-            />
-            <Route
-                path="/credit"
-                element={
-                    <ProtectedPage allowedRoles={["ADMIN", "CREDIT_ANALYST"]}>
-                        <CreditAssessmentsPage />
-                    </ProtectedPage>
-                }
-            />
-            <Route
-                path="/factoring"
-                element={
-                    <ProtectedPage
-                        allowedRoles={[
-                            "ADMIN",
-                            "FACTORING_OFFICER",
-                            "FINANCE_OFFICER"
-                        ]}
-                    >
-                        <FactoringDealsPage />
-                    </ProtectedPage>
-                }
-            />
-            <Route path="*" element={<Navigate to="/dashboard" replace />} />
-        </Routes>
+        <Suspense fallback={<PageFallback />}>
+            <Routes>
+                <Route path="/" element={<LoginPage />} />
+                <Route path="/register" element={<RegisterPage />} />
+                <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+                <Route path="/reset-password" element={<ResetPasswordPage />} />
+                <Route
+                    path="/dashboard"
+                    element={
+                        <ProtectedPage>
+                            <DashboardPage />
+                        </ProtectedPage>
+                    }
+                />
+                <Route
+                    path="/companies"
+                    element={
+                        <ProtectedPage allowedRoles={["ADMIN"]}>
+                            <CompaniesPage />
+                        </ProtectedPage>
+                    }
+                />
+                <Route
+                    path="/invoices"
+                    element={
+                        <ProtectedPage>
+                            <InvoicesPage />
+                        </ProtectedPage>
+                    }
+                />
+                <Route
+                    path="/payments"
+                    element={
+                        <ProtectedPage allowedRoles={["ADMIN", "FINANCE_OFFICER"]}>
+                            <PaymentsPage />
+                        </ProtectedPage>
+                    }
+                />
+                <Route
+                    path="/audit"
+                    element={
+                        <ProtectedPage allowedRoles={["ADMIN"]}>
+                            <AuditLogsPage />
+                        </ProtectedPage>
+                    }
+                />
+                <Route
+                    path="/api-keys"
+                    element={
+                        <ProtectedPage allowedRoles={["ADMIN"]}>
+                            <ApiKeysPage />
+                        </ProtectedPage>
+                    }
+                />
+                <Route
+                    path="/users"
+                    element={
+                        <ProtectedPage allowedRoles={["ADMIN"]}>
+                            <AdminUsersPage />
+                        </ProtectedPage>
+                    }
+                />
+                <Route
+                    path="/credit"
+                    element={
+                        <ProtectedPage allowedRoles={["ADMIN", "CREDIT_ANALYST"]}>
+                            <CreditAssessmentsPage />
+                        </ProtectedPage>
+                    }
+                />
+                <Route
+                    path="/factoring"
+                    element={
+                        <ProtectedPage
+                            allowedRoles={[
+                                "ADMIN",
+                                "FACTORING_OFFICER",
+                                "FINANCE_OFFICER"
+                            ]}
+                        >
+                            <FactoringDealsPage />
+                        </ProtectedPage>
+                    }
+                />
+                <Route path="*" element={<Navigate to="/dashboard" replace />} />
+            </Routes>
+        </Suspense>
     );
 }
 
