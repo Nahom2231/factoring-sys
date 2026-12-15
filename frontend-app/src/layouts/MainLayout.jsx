@@ -6,7 +6,6 @@ import { wakeUpBackend } from "../api/axios";
 import { useAuth } from "../context/useAuth";
 import { useLanguage } from "../context/LanguageContext";
 import LanguageSwitcher from "../components/LanguageSwitcher";
-import CurrencySwitcher from "../components/CurrencySwitcher";
 
 const pageTitles = {
     "/dashboard": "Overview",
@@ -72,7 +71,6 @@ function MainLayout({ children }) {
                         <h1>{t(pageTitles[location.pathname] || "Workspace")}</h1>
                     </div>
                     <div className="topbar-actions">
-                        <CurrencySwitcher />
                         <LanguageSwitcher />
                         <button
                             className="theme-toggle"

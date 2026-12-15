@@ -1002,13 +1002,6 @@ const omTranslations = {
     "OM": "OM"
 };
 
-const DEFAULT_USD_RATE = 125;
-
-const numberFormatter = new Intl.NumberFormat("en-US", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2
-});
-
 const LanguageContext = createContext(null);
 
 export function LanguageProvider({ children }) {
@@ -1017,28 +1010,10 @@ export function LanguageProvider({ children }) {
         return saved === "am" || saved === "om" ? saved : "en";
     });
 
-    const [currency, setCurrency] = useState(() => {
-        const saved = localStorage.getItem("fiep-currency");
-        return saved === "USD" ? "USD" : "ETB";
-    });
-
-    const [usdRate, setUsdRate] = useState(() => {
-        const saved = Number(localStorage.getItem("fiep-usd-rate"));
-        return Number.isFinite(saved) && saved > 0 ? saved : DEFAULT_USD_RATE;
-    });
-
     useEffect(() => {
         localStorage.setItem("fiep-language", language);
         document.documentElement.lang = language;
     }, [language]);
-
-    useEffect(() => {
-        localStorage.setItem("fiep-currency", currency);
-    }, [currency]);
-
-    useEffect(() => {
-        localStorage.setItem("fiep-usd-rate", String(usdRate));
-    }, [usdRate]);
 
     const value = useMemo(() => {
         const t = (text) => {
@@ -1100,30 +1075,12 @@ export function LanguageProvider({ children }) {
             return text;
         };
 
-        const formatMoney = (amount, options = {}) => {
-            const numeric = Number(amount || 0);
-            const safeAmount = Number.isFinite(numeric) ? numeric : 0;
-            const targetCurrency = options.currency || currency;
-
-            if (targetCurrency === "USD") {
-                const converted = options.convert === false ? safeAmount : safeAmount / usdRate;
-                return `$${numberFormatter.format(converted)} USD`;
-            }
-
-            return `${numberFormatter.format(safeAmount)} ETB`;
-        };
-
         return {
             language,
             setLanguage,
-            currency,
-            setCurrency,
-            usdRate,
-            setUsdRate,
-            formatMoney,
             t
         };
-    }, [language, currency, usdRate]);
+    }, [language]);
 
     return (
         <LanguageContext.Provider value={value}>
