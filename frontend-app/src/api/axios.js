@@ -27,15 +27,23 @@ const resolveBaseURL = () => {
 
 const api = axios.create({
     baseURL: resolveBaseURL(),
-    timeout: 70000
+    timeout: 140000
 });
 
 let wakeUpPromise = null;
+let lastWakeAt = 0;
 
 export const wakeUpBackend = () => {
+    const now = Date.now();
+    if (now - lastWakeAt < 60000) {
+        return Promise.resolve();
+    }
     if (!wakeUpPromise) {
         wakeUpPromise = api
-            .get("/auth/health", { timeout: 120000 })
+            .get("/auth/health", { timeout: 140000 })
+            .then(() => {
+                lastWakeAt = Date.now();
+            })
             .catch(() => {})
             .finally(() => {
                 wakeUpPromise = null;

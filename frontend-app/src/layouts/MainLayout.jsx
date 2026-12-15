@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import Sidebar from "../components/Sidebar";
 import AppIcon from "../components/AppIcon";
+import { wakeUpBackend } from "../api/axios";
 import { useAuth } from "../context/useAuth";
 import { useLanguage } from "../context/LanguageContext";
 import LanguageSwitcher from "../components/LanguageSwitcher";
@@ -39,6 +40,17 @@ function MainLayout({ children }) {
         document.documentElement.classList.toggle("dark", theme === "dark");
         localStorage.setItem("fiep-theme", theme);
     }, [theme]);
+
+    useEffect(() => {
+        wakeUpBackend();
+        const onVisible = () => {
+            if (document.visibilityState === "visible") {
+                wakeUpBackend();
+            }
+        };
+        document.addEventListener("visibilitychange", onVisible);
+        return () => document.removeEventListener("visibilitychange", onVisible);
+    }, []);
 
     const toggleTheme = () => {
         setTheme((currentTheme) => currentTheme === "dark" ? "light" : "dark");

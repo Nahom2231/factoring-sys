@@ -180,9 +180,12 @@ function CompaniesPage() {
             await loadCompanies();
         } catch (error) {
             console.error(error);
+            const isTimeoutOrNetwork = !error.response || error.code === "ECONNABORTED";
             setFeedback({
                 type: "error",
-                message: error.response?.data?.message || t("Failed to save company.")
+                message: isTimeoutOrNetwork
+                    ? t("The server took too long to respond while waking up. Please try again.")
+                    : (error.response?.data?.message || t("Failed to save company."))
             });
         } finally {
             setSubmitting(false);
