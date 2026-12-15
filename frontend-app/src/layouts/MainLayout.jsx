@@ -15,6 +15,7 @@ const pageTitles = {
     "/factoring": "Factoring deals",
     "/payments": "Payments",
     "/audit": "Audit logs",
+    "/api-keys": "API Keys",
     "/users": "User management"
 };
 

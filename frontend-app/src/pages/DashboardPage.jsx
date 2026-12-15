@@ -269,31 +269,43 @@ function DashboardPage() {
                         </span>
                     </div>
 
-                    <div className="stats-grid" style={{ marginBottom: "16px" }}>
-                        <div className="stat-card">
+                    <div className="stats-grid">
+                        <div className="stat-card stat-card-compact">
+                            <div className="stat-icon tone-blue">
+                                <AppIcon name="factoring" />
+                            </div>
                             <span className="stat-label">{t("Active Financed Exposure")}</span>
-                            <strong className="stat-value">
+                            <strong className="stat-value stat-value-amount">
                                 {Number(portfolio.activeFinancedExposure || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                             </strong>
                             <span className="stat-description">{t("Open financing commitments")}</span>
                         </div>
-                        <div className="stat-card">
+                        <div className="stat-card stat-card-compact">
+                            <div className="stat-icon tone-green">
+                                <AppIcon name="payments" />
+                            </div>
                             <span className="stat-label">{t("Total Collected")}</span>
-                            <strong className="stat-value">
+                            <strong className="stat-value stat-value-amount">
                                 {Number(portfolio.totalCollected || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                             </strong>
                             <span className="stat-description">{t("Repayments received")}</span>
                         </div>
-                        <div className="stat-card">
+                        <div className="stat-card stat-card-compact">
+                            <div className="stat-icon tone-amber">
+                                <AppIcon name="invoices" />
+                            </div>
                             <span className="stat-label">{t("Outstanding Balance")}</span>
-                            <strong className="stat-value">
+                            <strong className="stat-value stat-value-amount">
                                 {Number(portfolio.outstandingReceivableBalance || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                             </strong>
                             <span className="stat-description">{t("Remaining financed principal")}</span>
                         </div>
-                        <div className="stat-card">
+                        <div className="stat-card stat-card-compact">
+                            <div className="stat-icon tone-violet">
+                                <AppIcon name="chart" />
+                            </div>
                             <span className="stat-label">{t("Fee Income")}</span>
-                            <strong className="stat-value">
+                            <strong className="stat-value stat-value-amount">
                                 {Number(portfolio.totalFeeEarned || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                             </strong>
                             <span className="stat-description">{t("Approved & disbursed deal fees")}</span>
@@ -302,12 +314,12 @@ function DashboardPage() {
 
                     <div className="attention-grid">
                         {[
-                            { key: "current", label: "Current (Not Due)", data: portfolio.current },
-                            { key: "days1To30", label: "1–30 Days Late", data: portfolio.days1To30 },
-                            { key: "days31To60", label: "31–60 Days Late", data: portfolio.days31To60 },
-                            { key: "days61Plus", label: "61+ Days Late", data: portfolio.days61Plus }
+                            { key: "current", label: "Current (Not Due)", data: portfolio.current, tier: "aging-card-safe" },
+                            { key: "days1To30", label: "1–30 Days Late", data: portfolio.days1To30, tier: "aging-card-warn" },
+                            { key: "days31To60", label: "31–60 Days Late", data: portfolio.days31To60, tier: "aging-card-high" },
+                            { key: "days61Plus", label: "61+ Days Late", data: portfolio.days61Plus, tier: "aging-card-critical" }
                         ].map((bucket) => (
-                            <Link className="attention-card" to="/payments" key={bucket.key}>
+                            <Link className={`attention-card ${bucket.tier}`} to="/payments" key={bucket.key}>
                                 <span className="attention-count">{Number(bucket.data?.count || 0).toLocaleString()}</span>
                                 <strong>{t(bucket.label)}</strong>
                                 <span>

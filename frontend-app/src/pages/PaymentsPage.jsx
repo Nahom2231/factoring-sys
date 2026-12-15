@@ -493,7 +493,7 @@ function PaymentsPage() {
                                     <td>
                                         <div className="payment-row-actions">
                                             <button type="button" onClick={() => handleEdit(payment)}>{t("Edit")}</button>
-                                            <button type="button" onClick={() => handleDelete(payment)}>{t("Delete")}</button>
+                                            <button type="button" className="action-delete" onClick={() => handleDelete(payment)}>{t("Delete")}</button>
                                             <label className="payment-upload-label">
                                                 {t(payment.receiptUploaded ? "Replace receipt" : "Receipt")}
                                                 <input

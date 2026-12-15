@@ -560,12 +560,13 @@ function FactoringDealsPage() {
                                             borderRadius: "12px",
                                             fontSize: "12px",
                                             fontWeight: 650,
+                                            border: "1px solid var(--border)",
                                             backgroundColor: (deal.pricingRuleName || deal.pricingRule?.name)
-                                                ? "rgba(56, 189, 248, 0.15)"
-                                                : "rgba(148, 163, 184, 0.15)",
+                                                ? "var(--accent-soft)"
+                                                : "var(--surface-soft)",
                                             color: (deal.pricingRuleName || deal.pricingRule?.name)
-                                                ? "var(--accent, #38bdf8)"
-                                                : "var(--text-secondary, #94a3b8)"
+                                                ? "var(--accent)"
+                                                : "var(--text-secondary)"
                                         }}
                                     >
                                         {deal.pricingRuleName || deal.pricingRule?.name || t("Custom / Manual")}
@@ -585,29 +586,30 @@ function FactoringDealsPage() {
                                     </span>
                                 </td>
                                 <td onClick={(e) => e.stopPropagation()}>
-                                    <button
-                                        type="button"
-                                        style={{ marginRight: "6px" }}
-                                        onClick={() => setViewingDeal(deal)}
-                                    >
-                                        {t("View")}
-                                    </button>
-                                    <button
-                                        type="button"
-                                        className="button button-secondary"
-                                        style={{ marginRight: "6px" }}
-                                        onClick={() => handleEdit(deal)}
-                                    >
-                                        {t("Edit")}
-                                    </button>
-                                    <button
-                                        type="button"
-                                        className="button button-secondary action-delete"
-                                        disabled={deletingId === deal.id}
-                                        onClick={() => handleDelete(deal.id)}
-                                    >
-                                        {deletingId === deal.id ? t("Deleting...") : t("Delete")}
-                                    </button>
+                                    <div className="table-row-actions">
+                                        <button
+                                            type="button"
+                                            className="button button-secondary"
+                                            onClick={() => setViewingDeal(deal)}
+                                        >
+                                            {t("View")}
+                                        </button>
+                                        <button
+                                            type="button"
+                                            className="button button-secondary"
+                                            onClick={() => handleEdit(deal)}
+                                        >
+                                            {t("Edit")}
+                                        </button>
+                                        <button
+                                            type="button"
+                                            className="button button-secondary action-delete"
+                                            disabled={deletingId === deal.id}
+                                            onClick={() => handleDelete(deal.id)}
+                                        >
+                                            {deletingId === deal.id ? t("Deleting...") : t("Delete")}
+                                        </button>
+                                    </div>
                                 </td>
                             </tr>
                         ))}

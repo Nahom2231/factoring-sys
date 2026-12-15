@@ -214,19 +214,7 @@ function CreditAssessmentsPage() {
                     className={
                         feedback.type === "error"
                             ? "module-state module-state-error"
-                            : "module-state"
-                    }
-                    style={
-                        feedback.type === "success"
-                            ? {
-                                backgroundColor: "rgba(16, 185, 129, 0.12)",
-                                color: "#10b981",
-                                border: "1px solid #10b981",
-                                borderRadius: "8px",
-                                padding: "12px",
-                                margin: "12px 0"
-                            }
-                            : undefined
+                            : "payment-alert payment-alert-success"
                     }
                     role={feedback.type === "error" ? "alert" : "status"}
                 >
@@ -366,22 +354,23 @@ function CreditAssessmentsPage() {
                                     </span>
                                 </td>
                                 <td>
-                                    <button
-                                        type="button"
-                                        className="button button-secondary"
-                                        style={{ marginRight: "6px" }}
-                                        onClick={() => handleEdit(assessment)}
-                                    >
-                                        {t("Edit")}
-                                    </button>
-                                    <button
-                                        type="button"
-                                        className="button button-secondary action-delete"
-                                        disabled={deletingId === assessment.id}
-                                        onClick={() => handleDelete(assessment.id)}
-                                    >
-                                        {deletingId === assessment.id ? t("Deleting…") : t("Delete")}
-                                    </button>
+                                    <div className="table-row-actions">
+                                        <button
+                                            type="button"
+                                            className="button button-secondary"
+                                            onClick={() => handleEdit(assessment)}
+                                        >
+                                            {t("Edit")}
+                                        </button>
+                                        <button
+                                            type="button"
+                                            className="button button-secondary action-delete"
+                                            disabled={deletingId === assessment.id}
+                                            onClick={() => handleDelete(assessment.id)}
+                                        >
+                                            {deletingId === assessment.id ? t("Deleting…") : t("Delete")}
+                                        </button>
+                                    </div>
                                 </td>
                             </tr>
                         ))}

@@ -112,7 +112,7 @@
 }
 
 .sidebar-link.is-active {
-  border-color: rgba(2, 132, 199, 0.2);
+  border-color: rgba(3, 105, 161, 0.28);
   color: var(--accent);
   background: var(--accent-soft);
   font-weight: 700;
@@ -196,7 +196,8 @@
   gap: 20px;
   padding: 14px clamp(24px, 4vw, 58px);
   border-bottom: 1px solid var(--border);
-  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  box-shadow: 0 1px 0 var(--border), 0 4px 16px rgba(15, 23, 42, 0.04);
   backdrop-filter: blur(18px);
 }
 
@@ -229,7 +230,7 @@
   align-items: center;
   gap: 2px;
   padding: 3px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-strong);
   border-radius: 999px;
   background: var(--surface-soft);
 }
@@ -265,9 +266,9 @@
   justify-content: center;
   gap: 8px;
   padding: 0 12px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-strong);
   border-radius: 12px;
-  color: var(--text-secondary);
+  color: var(--text-primary);
   background: var(--surface);
   cursor: pointer;
   font-size: 12px;
@@ -276,9 +277,9 @@
 }
 
 .topbar-signout:hover {
-  border-color: rgba(220, 83, 103, 0.25);
-  color: #dc5367;
-  background: rgba(220, 83, 103, 0.08);
+  border-color: rgba(185, 28, 28, 0.35);
+  color: #b91c1c;
+  background: rgba(239, 68, 68, 0.08);
 }
 
 .topbar-signout svg {
@@ -291,12 +292,12 @@
   width: 39px;
   height: 39px;
   place-items: center;
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-strong);
   border-radius: 12px;
-  color: var(--text-secondary);
+  color: var(--text-primary);
   background: var(--surface);
   cursor: pointer;
-  transition: transform 160ms ease, color 160ms ease, background 160ms ease;
+  transition: transform 160ms ease, color 160ms ease, background 160ms ease, border-color 160ms ease;
 }
 
 .theme-toggle:hover {
@@ -416,19 +417,44 @@
   color: var(--text-primary);
 }
 
-.page-content input:not([type="file"]),
+.page-content input:not([type="file"]):not([type="checkbox"]):not([type="radio"]),
 .page-content select,
 .page-content textarea {
   min-height: 42px;
   max-width: 100%;
   padding: 9px 12px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-strong);
   border-radius: 10px;
   outline: none;
   color: var(--text-primary);
   background: var(--surface);
   font-size: 12px;
   transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.page-content input[type="file"] {
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+.page-content input[type="file"]::file-selector-button {
+  min-height: 30px;
+  margin-right: 8px;
+  padding: 4px 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  color: var(--text-primary);
+  background: var(--surface-soft);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+
+.page-content input[type="file"]::file-selector-button:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-soft);
 }
 
 .page-content .company-select-field {
@@ -481,8 +507,8 @@
   outline-offset: 2px;
 }
 
-.page-content button,
-.button {
+.page-content button:not(.button-secondary):not(.action-delete):not(.payment-button-secondary):not(.payment-close-button):not(.modal-close-btn):not(.api-key-revoke),
+.button:not(.button-secondary):not(.action-delete) {
   min-height: 39px;
   padding: 9px 15px;
   border: 1px solid transparent;
@@ -493,25 +519,78 @@
   cursor: pointer;
   font-size: 11px;
   font-weight: 700;
-  transition: transform 150ms ease, box-shadow 150ms ease, filter 150ms ease;
+  transition: transform 150ms ease, box-shadow 150ms ease, filter 150ms ease, background 150ms ease, border-color 150ms ease, color 150ms ease;
 }
 
-.page-content button:hover,
-.button:hover {
+.page-content button:not(.button-secondary):not(.action-delete):not(.payment-button-secondary):not(.payment-close-button):not(.modal-close-btn):not(.api-key-revoke):hover:not(:disabled),
+.button:not(.button-secondary):not(.action-delete):hover:not(:disabled) {
   transform: translateY(-1px);
   background: linear-gradient(135deg, #0ea5e9, #0284c7);
   box-shadow: 0 6px 18px rgba(14, 165, 233, 0.35);
 }
 
+.page-content button.button-secondary,
+.button.button-secondary {
+  min-height: 39px;
+  padding: 9px 15px;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  color: var(--text-primary);
+  background: var(--surface);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+  cursor: pointer;
+  font-size: 11px;
+  font-weight: 700;
+  transition: transform 150ms ease, box-shadow 150ms ease, background 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+
+.page-content button.button-secondary:hover:not(:disabled),
+.button.button-secondary:hover:not(:disabled) {
+  transform: translateY(-1px);
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-soft);
+  box-shadow: 0 3px 10px rgba(3, 105, 161, 0.14);
+}
+
+.page-content button.action-delete,
+.button.action-delete {
+  min-height: 39px;
+  padding: 9px 15px;
+  border: 1px solid #fca5a5;
+  border-radius: 10px;
+  color: #b91c1c;
+  background: #fef2f2;
+  box-shadow: none;
+  cursor: pointer;
+  font-size: 11px;
+  font-weight: 700;
+  transition: transform 150ms ease, background 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+
+.page-content button.action-delete:hover:not(:disabled),
+.button.action-delete:hover:not(:disabled) {
+  transform: translateY(-1px);
+  border-color: #ef4444;
+  color: #991b1b;
+  background: #fee2e2;
+}
+
 .page-content button:disabled,
 .button:disabled {
-  cursor: wait;
-  filter: grayscale(0.3);
-  opacity: 0.65;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+  opacity: 0.55;
 }
 
 .page-content button + button {
   margin-left: 7px;
+}
+
+.page-content :is(.modal-footer, .payment-row-actions, .payment-heading-actions, .table-row-actions) button + button,
+.page-content [style*="gap"] > button + button {
+  margin-left: 0;
 }
 
 .page-content table {
@@ -566,9 +645,15 @@
 }
 
 .module-state-error {
-  border-color: rgba(220, 83, 103, 0.25);
-  color: #b53d50;
-  background: rgba(220, 83, 103, 0.06);
+  border-color: #fca5a5;
+  color: #991b1b;
+  background: #fef2f2;
+}
+
+.dark .module-state-error {
+  border-color: rgba(248, 113, 113, 0.35);
+  color: #fca5a5;
+  background: rgba(239, 68, 68, 0.14);
 }
 
 .module-state-empty {
@@ -580,12 +665,12 @@
   display: inline-flex;
   min-height: 24px;
   align-items: center;
-  padding: 4px 9px;
-  border: 1px solid var(--border);
+  padding: 4px 10px;
+  border: 1px solid var(--border-strong);
   border-radius: 999px;
   color: var(--text-secondary);
   background: var(--surface-soft);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 750;
   line-height: 1.2;
   white-space: nowrap;
@@ -594,25 +679,63 @@
 .status-pill-verified,
 .status-pill-approved,
 .status-pill-disbursed,
+.status-pill-received,
 .status-pill-buy {
-  border-color: rgba(53, 165, 124, 0.2);
-  color: #16815e;
-  background: rgba(53, 199, 145, 0.12);
+  border-color: rgba(5, 150, 105, 0.35);
+  color: #065f46;
+  background: #d1fae5;
+}
+
+.dark .status-pill-verified,
+.dark .status-pill-approved,
+.dark .status-pill-disbursed,
+.dark .status-pill-received,
+.dark .status-pill-buy {
+  border-color: rgba(52, 211, 153, 0.35);
+  color: #6ee7b7;
+  background: rgba(16, 185, 129, 0.16);
 }
 
 .status-pill-rejected,
 .status-pill-overdue,
 .status-pill-no-buy {
-  border-color: rgba(220, 83, 103, 0.2);
-  color: #b53d50;
-  background: rgba(220, 83, 103, 0.09);
+  border-color: rgba(220, 38, 38, 0.35);
+  color: #991b1b;
+  background: #fee2e2;
+}
+
+.dark .status-pill-rejected,
+.dark .status-pill-overdue,
+.dark .status-pill-no-buy {
+  border-color: rgba(248, 113, 113, 0.35);
+  color: #fca5a5;
+  background: rgba(239, 68, 68, 0.16);
 }
 
 .status-pill-pending,
 .status-pill-not-checked {
-  border-color: rgba(210, 145, 38, 0.22);
-  color: #99650e;
-  background: rgba(242, 185, 75, 0.13);
+  border-color: rgba(217, 119, 6, 0.38);
+  color: #92400e;
+  background: #fef3c7;
+}
+
+.dark .status-pill-pending,
+.dark .status-pill-not-checked {
+  border-color: rgba(251, 191, 36, 0.35);
+  color: #fcd34d;
+  background: rgba(245, 158, 11, 0.16);
+}
+
+.status-pill-closed {
+  border-color: rgba(3, 105, 161, 0.32);
+  color: #075985;
+  background: #e0f2fe;
+}
+
+.dark .status-pill-closed {
+  border-color: rgba(56, 189, 248, 0.35);
+  color: #7dd3fc;
+  background: rgba(56, 189, 248, 0.16);
 }
 
 .page-content th {
@@ -700,10 +823,16 @@
 }
 
 .page-content .payment-button-secondary {
-  border-color: var(--border);
+  border-color: var(--border-strong);
   color: var(--text-primary);
   background: var(--surface);
-  box-shadow: none;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+}
+
+.page-content .payment-button-secondary:hover:not(:disabled) {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-soft);
 }
 
 .page-content .payment-summary-grid {
@@ -946,18 +1075,39 @@
 }
 
 .payment-status-received {
-  color: #147451;
-  background: rgba(28, 167, 115, 0.12);
+  border: 1px solid rgba(5, 150, 105, 0.32);
+  color: #065f46;
+  background: #d1fae5;
 }
 
 .payment-status-pending {
-  color: #946011;
-  background: rgba(226, 164, 55, 0.15);
+  border: 1px solid rgba(217, 119, 6, 0.35);
+  color: #92400e;
+  background: #fef3c7;
 }
 
 .payment-status-overdue {
-  color: #b84048;
-  background: rgba(221, 82, 88, 0.13);
+  border: 1px solid rgba(220, 38, 38, 0.32);
+  color: #991b1b;
+  background: #fee2e2;
+}
+
+.dark .payment-status-received {
+  border-color: rgba(52, 211, 153, 0.35);
+  color: #6ee7b7;
+  background: rgba(16, 185, 129, 0.16);
+}
+
+.dark .payment-status-pending {
+  border-color: rgba(251, 191, 36, 0.35);
+  color: #fcd34d;
+  background: rgba(245, 158, 11, 0.16);
+}
+
+.dark .payment-status-overdue {
+  border-color: rgba(248, 113, 113, 0.35);
+  color: #fca5a5;
+  background: rgba(239, 68, 68, 0.16);
 }
 
 .payment-row-actions {
@@ -968,10 +1118,10 @@
 .page-content .payment-row-actions button,
 .payment-upload-label {
   min-height: 32px;
-  padding: 6px 9px;
-  border: 1px solid var(--border);
+  padding: 6px 10px;
+  border: 1px solid var(--border-strong);
   border-radius: 8px;
-  color: var(--text-secondary);
+  color: var(--text-primary);
   background: var(--surface);
   box-shadow: none;
   cursor: pointer;
@@ -994,10 +1144,11 @@
   clip: rect(0, 0, 0, 0);
 }
 
-.payment-row-actions button:hover,
+.page-content .payment-row-actions button:hover:not(:disabled),
 .payment-upload-label:hover {
   border-color: var(--accent);
   color: var(--accent);
+  background: var(--accent-soft);
 }
 
 .page-content .payment-table-message {
@@ -1012,18 +1163,31 @@
   border: 1px solid var(--border);
   border-radius: 12px;
   font-size: 14px;
+  font-weight: 500;
 }
 
 .payment-alert-error {
-  border-color: rgba(211, 79, 86, 0.25);
-  color: #b84048;
-  background: rgba(221, 82, 88, 0.08);
+  border-color: #fca5a5;
+  color: #991b1b;
+  background: #fef2f2;
 }
 
 .payment-alert-success {
-  border-color: rgba(28, 167, 115, 0.25);
-  color: #147451;
-  background: rgba(28, 167, 115, 0.08);
+  border-color: #6ee7b7;
+  color: #065f46;
+  background: #ecfdf5;
+}
+
+.dark .payment-alert-error {
+  border-color: rgba(248, 113, 113, 0.35);
+  color: #fca5a5;
+  background: rgba(239, 68, 68, 0.14);
+}
+
+.dark .payment-alert-success {
+  border-color: rgba(52, 211, 153, 0.35);
+  color: #86efac;
+  background: rgba(16, 185, 129, 0.14);
 }
 
 .payment-visually-hidden {
@@ -1076,10 +1240,20 @@
 
 .page-content .api-key-role-warning {
   padding: 12px 14px;
-  border-left: 3px solid #d49a35;
-  color: var(--text-secondary);
-  background: rgba(226, 164, 55, 0.09);
+  border: 1px solid rgba(217, 119, 6, 0.28);
+  border-left: 4px solid #d97706;
+  border-radius: 10px;
+  color: #92400e;
+  background: #fffbeb;
   font-size: 13px;
+  font-weight: 500;
+}
+
+.dark .page-content .api-key-role-warning {
+  border-color: rgba(251, 191, 36, 0.25);
+  border-left-color: #fbbf24;
+  color: #fde68a;
+  background: rgba(245, 158, 11, 0.12);
 }
 
 .api-key-table code {
@@ -1089,35 +1263,52 @@
 
 .api-key-status {
   display: inline-flex;
-  padding: 5px 9px;
+  padding: 5px 10px;
   border-radius: 100px;
   font-size: 11px;
   font-weight: 800;
 }
 
 .api-key-status-active {
-  color: #147451;
-  background: rgba(28, 167, 115, 0.12);
+  border: 1px solid rgba(5, 150, 105, 0.32);
+  color: #065f46;
+  background: #d1fae5;
 }
 
 .api-key-status-expired,
 .api-key-status-revoked {
-  color: #b84048;
-  background: rgba(221, 82, 88, 0.13);
+  border: 1px solid rgba(220, 38, 38, 0.32);
+  color: #991b1b;
+  background: #fee2e2;
+}
+
+.dark .api-key-status-active {
+  border-color: rgba(52, 211, 153, 0.35);
+  color: #6ee7b7;
+  background: rgba(16, 185, 129, 0.16);
+}
+
+.dark .api-key-status-expired,
+.dark .api-key-status-revoked {
+  border-color: rgba(248, 113, 113, 0.35);
+  color: #fca5a5;
+  background: rgba(239, 68, 68, 0.16);
 }
 
 .page-content .api-key-revoke {
   min-height: 34px;
   padding: 6px 10px;
-  border: 1px solid rgba(211, 79, 86, 0.26);
-  color: #b84048;
-  background: transparent;
+  border: 1px solid #fca5a5;
+  color: #b91c1c;
+  background: #fef2f2;
   box-shadow: none;
   font-size: 12px;
 }
 
-.page-content .api-key-revoke:hover {
-  background: rgba(221, 82, 88, 0.08);
+.page-content .api-key-revoke:hover:not(:disabled) {
+  border-color: #ef4444;
+  color: #991b1b;
+  background: #fee2e2;
 }
 
 @media (max-width: 760px) {
@@ -1352,7 +1543,10 @@
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 15px;
-  margin-top: -20px;
+}
+
+.dashboard-page > .stats-grid {
+  margin-top: -16px;
 }
 
 .stat-card {
@@ -1372,10 +1566,20 @@
     box-shadow 180ms ease;
 }
 
+.stat-card-compact {
+  min-height: 150px;
+}
+
+.stat-value-amount {
+  font-size: clamp(20px, 2.1vw, 27px);
+  font-variant-numeric: tabular-nums;
+  word-break: break-word;
+}
+
 a.stat-card:hover {
   transform: translateY(-4px);
-  border-color: rgba(2, 132, 199, 0.28);
-  box-shadow: 0 17px 30px rgba(35, 49, 83, 0.1);
+  border-color: var(--accent);
+  box-shadow: 0 17px 30px rgba(15, 23, 42, 0.12);
 }
 
 .stat-icon {
@@ -1464,12 +1668,18 @@ a.stat-card:hover {
   pointer-events: none;
 }
 
+.table-row-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
 .stat-skeleton span {
   display: block;
   width: 48%;
   height: 10px;
   border-radius: 7px;
-  background: var(--surface-hover);
+  background: var(--border);
   animation: skeleton-pulse 1.4s ease-in-out infinite;
 }
 
@@ -1518,12 +1728,6 @@ a.stat-card:hover {
   margin: 4px 0 0;
 }
 
-.button-secondary {
-  color: var(--accent);
-  background: var(--accent-soft);
-  box-shadow: none;
-}
-
 .empty-state {
   flex-direction: column;
   justify-content: center;
@@ -1549,12 +1753,61 @@ a.stat-card:hover {
   gap: 9px;
   padding: 18px;
   border: 1px solid var(--border);
+  border-top: 3px solid var(--accent);
   border-radius: 15px;
   color: var(--text-secondary);
   background: var(--surface);
   box-shadow: var(--shadow-card);
   text-decoration: none;
   transition: transform 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.attention-card.aging-card-safe {
+  border-top-color: #059669;
+}
+
+.attention-card.aging-card-safe .attention-count {
+  color: #047857;
+}
+
+.attention-card.aging-card-warn {
+  border-top-color: #d97706;
+}
+
+.attention-card.aging-card-warn .attention-count {
+  color: #b45309;
+}
+
+.attention-card.aging-card-high {
+  border-top-color: #ea580c;
+}
+
+.attention-card.aging-card-high .attention-count {
+  color: #c2410c;
+}
+
+.attention-card.aging-card-critical {
+  border-top-color: #dc2626;
+}
+
+.attention-card.aging-card-critical .attention-count {
+  color: #b91c1c;
+}
+
+.dark .attention-card.aging-card-safe .attention-count {
+  color: #34d399;
+}
+
+.dark .attention-card.aging-card-warn .attention-count {
+  color: #fbbf24;
+}
+
+.dark .attention-card.aging-card-high .attention-count {
+  color: #fb923c;
+}
+
+.dark .attention-card.aging-card-critical .attention-count {
+  color: #f87171;
 }
 
 .attention-card:hover {
@@ -1606,7 +1859,7 @@ a.stat-card:hover {
   overflow: hidden;
   margin-top: -9px;
   padding: 18px 20px;
-  border: 1px solid rgba(2, 132, 199, 0.15);
+  border: 1px solid rgba(3, 105, 161, 0.24);
   border-radius: 16px;
   background: linear-gradient(100deg, var(--accent-soft), var(--surface));
 }
@@ -1654,7 +1907,7 @@ a.stat-card:hover {
   overflow: hidden;
   place-items: center;
   padding: 40px;
-  background: #f3f5fc;
+  background: #e6edf7;
   isolation: isolate;
 }
 
@@ -1711,7 +1964,7 @@ a.stat-card:hover {
   min-height: 660px;
   grid-template-columns: 1.1fr 0.9fr;
   overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.55);
+  border: 1px solid var(--border);
   border-radius: 28px;
   background: var(--surface);
   box-shadow: 0 28px 90px rgba(15, 23, 42, 0.16);
@@ -1924,11 +2177,11 @@ a.stat-card:hover {
   width: 100%;
   min-height: 47px;
   padding: 11px 13px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-strong);
   border-radius: 11px;
   outline: none;
   color: var(--text-primary);
-  background: var(--surface-soft);
+  background: var(--surface);
   font-size: 11px;
   transition: border-color 150ms ease, box-shadow 150ms ease,
     background 150ms ease;
@@ -1976,11 +2229,11 @@ a.stat-card:hover {
   width: 100%;
   min-height: 47px;
   padding: 11px 13px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-strong);
   border-radius: 11px;
   outline: none;
   color: var(--text-primary);
-  background: var(--surface-soft);
+  background: var(--surface);
   font-size: 11px;
 }
 
@@ -2333,6 +2586,15 @@ a.stat-card:hover {
 
   .app-main {
     padding: 23px 17px 30px;
+  }
+
+  .auth-language-control {
+    top: 14px;
+    right: 14px;
+  }
+
+  .login-story .login-brand {
+    padding-right: 120px;
   }
 }
 
@@ -2797,11 +3059,15 @@ a.stat-card:hover {
   align-items: center;
   justify-content: center;
   padding: 16px;
-  background: rgba(10, 21, 38, 0.82);
+  background: rgba(15, 23, 42, 0.56);
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
   animation: modal-fade-in 180ms ease-out;
   overflow-y: auto;
+}
+
+.dark .modal-backdrop {
+  background: rgba(8, 17, 32, 0.82);
 }
 
 .modal-container {
@@ -2814,10 +3080,14 @@ a.stat-card:hover {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 18px;
-  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+  box-shadow: 0 24px 64px rgba(15, 23, 42, 0.22);
   overflow: hidden;
   animation: modal-scale-in 200ms cubic-bezier(0.16, 1, 0.3, 1);
   margin: auto;
+}
+
+.dark .modal-container {
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.6);
 }
 
 .modal-container.modal-lg {
@@ -2931,7 +3201,7 @@ a.stat-card:hover {
   width: 100%;
   height: 38px;
   padding: 7px 12px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-strong);
   border-radius: 9px;
   background: var(--surface);
   color: var(--text-primary);
@@ -3093,12 +3363,17 @@ a.stat-card:hover {
 }
 
 .deal-metric-highlight {
-  background: rgba(56, 189, 248, 0.12);
-  border-color: rgba(56, 189, 248, 0.35);
+  background: var(--accent-soft);
+  border-color: rgba(3, 105, 161, 0.35);
 }
 
 .deal-metric-highlight .deal-metric-value {
-  color: var(--accent, #38bdf8);
+  color: var(--accent);
+}
+
+.dark .deal-metric-highlight {
+  background: rgba(56, 189, 248, 0.12);
+  border-color: rgba(56, 189, 248, 0.35);
 }
 
 @keyframes modal-fade-in {
@@ -3131,9 +3406,11 @@ a.stat-card:hover {
   border-right: 1px solid #1d3b63;
 }
 
+.dark .topbar,
 .dark .app-topbar {
-  background: #091526;
+  background: rgba(9, 21, 38, 0.9);
   border-bottom: 1px solid #1d3b63;
+  box-shadow: 0 1px 0 #1d3b63, 0 8px 24px rgba(0, 0, 0, 0.25);
 }
 
 .dark .welcome-banner,
@@ -3214,7 +3491,7 @@ a.stat-card:hover {
 }
 
 .dark .stat-description {
-  color: #5e84ad;
+  color: var(--text-muted);
 }
 
 .dark .stat-link-icon {
@@ -3256,18 +3533,22 @@ a.stat-card:hover {
 }
 
 /* Secondary & Action Buttons */
+.dark .page-content button.button-secondary,
 .dark .button-secondary,
 .dark .page-content .payment-button-secondary,
+.dark .page-content .modal-close-btn,
 .dark .modal-close-btn {
   background: #152b49;
-  border: 1px solid #1d3b63;
-  color: #94b8e0;
+  border: 1px solid #2d5588;
+  color: #b7d2ef;
   box-shadow: none;
 }
 
-.dark .button-secondary:hover,
-.dark .page-content .payment-button-secondary:hover,
-.dark .modal-close-btn:hover {
+.dark .page-content button.button-secondary:hover:not(:disabled),
+.dark .button-secondary:hover:not(:disabled),
+.dark .page-content .payment-button-secondary:hover:not(:disabled),
+.dark .page-content .modal-close-btn:hover:not(:disabled),
+.dark .modal-close-btn:hover:not(:disabled) {
   background: #1b375d;
   border-color: #38bdf8;
   color: #ffffff;
@@ -3312,7 +3593,35 @@ a.stat-card:hover {
 
 .dark input::placeholder,
 .dark textarea::placeholder {
-  color: #5e84ad;
+  color: var(--text-muted);
+}
+
+.dark .page-content .payment-row-actions button:not(.action-delete),
+.dark .payment-upload-label {
+  background: #152b49;
+  border: 1px solid #2d5588;
+  color: #b7d2ef;
+  box-shadow: none;
+}
+
+.dark .page-content .payment-row-actions button:not(.action-delete):hover:not(:disabled),
+.dark .payment-upload-label:hover {
+  background: #1b375d;
+  border-color: #38bdf8;
+  color: #ffffff;
+}
+
+.dark .page-content .payment-row-actions button.action-delete {
+  background: rgba(239, 68, 68, 0.15);
+  border: 1px solid rgba(239, 68, 68, 0.4);
+  color: #fca5a5;
+  box-shadow: none;
+}
+
+.dark .page-content .payment-row-actions button.action-delete:hover:not(:disabled) {
+  background: rgba(239, 68, 68, 0.25);
+  border-color: #ef4444;
+  color: #ffffff;
 }
 
 /* Tables */
@@ -3351,15 +3660,19 @@ a.stat-card:hover {
 }
 
 /* Danger / Delete buttons */
+.dark .page-content button.action-delete,
 .dark .action-delete,
+.dark .page-content .api-key-revoke,
 .dark .api-key-revoke {
   background: rgba(239, 68, 68, 0.15);
-  border: 1px solid rgba(239, 68, 68, 0.35);
+  border: 1px solid rgba(239, 68, 68, 0.4);
   color: #fca5a5;
 }
 
-.dark .action-delete:hover,
-.dark .api-key-revoke:hover {
+.dark .page-content button.action-delete:hover:not(:disabled),
+.dark .action-delete:hover:not(:disabled),
+.dark .page-content .api-key-revoke:hover:not(:disabled),
+.dark .api-key-revoke:hover:not(:disabled) {
   background: rgba(239, 68, 68, 0.25);
   border-color: #ef4444;
   color: #ffffff;
