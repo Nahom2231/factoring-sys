@@ -39,6 +39,7 @@ function CompaniesPage() {
     const [state, setState] = useState("");
     const [country, setCountry] = useState("Ethiopia");
     const [tin, setTin] = useState("");
+    const [creditLimit, setCreditLimit] = useState("");
 
     const [editingId, setEditingId] = useState(null);
 
@@ -97,6 +98,7 @@ function CompaniesPage() {
         setState("");
         setCountry("Ethiopia");
         setTin("");
+        setCreditLimit("");
     };
 
     const handleEdit = (company) => {
@@ -113,6 +115,7 @@ function CompaniesPage() {
         setState(company.state || "");
         setCountry(company.country || "Ethiopia");
         setTin(company.tin || "");
+        setCreditLimit(company.creditLimit !== undefined && company.creditLimit !== null ? String(company.creditLimit) : "");
         setFeedback(null);
         setIsFormModalOpen(true);
     };
@@ -152,6 +155,7 @@ function CompaniesPage() {
             state: state.trim(),
             country: country.trim(),
             tin: tin.trim(),
+            creditLimit: creditLimit.trim() !== "" ? Number(creditLimit) : null,
             companyName: effectiveTradeName,
             address: [addressLine1.trim(), addressLine2.trim(), city.trim(), state.trim(), country.trim()]
                 .filter(Boolean)
@@ -351,6 +355,21 @@ function CompaniesPage() {
                                                     value={tradeName}
                                                     onChange={(e) => setTradeName(e.target.value)}
                                                     required
+                                                />
+                                            </div>
+                                            <div className="company-form-field">
+                                                <label htmlFor="company-credit-limit">
+                                                    <span>{t("Credit Limit")}</span>
+                                                    <span className="field-hint">{t("Exposure Cap (Optional)")}</span>
+                                                </label>
+                                                <input
+                                                    id="company-credit-limit"
+                                                    type="number"
+                                                    min="0"
+                                                    step="0.01"
+                                                    placeholder="e.g. 500000.00"
+                                                    value={creditLimit}
+                                                    onChange={(e) => setCreditLimit(e.target.value)}
                                                 />
                                             </div>
                                         </div>
@@ -559,6 +578,14 @@ function CompaniesPage() {
                                     <span className="detail-label">🌍 {t("Country")}</span>
                                     <span className="detail-value">{viewingCompany.country || "—"}</span>
                                 </div>
+                                <div className="company-detail-card">
+                                    <span className="detail-label">🛡️ {t("Credit Limit")}</span>
+                                    <span className="detail-value">
+                                        {viewingCompany.creditLimit
+                                            ? Number(viewingCompany.creditLimit).toLocaleString(undefined, { minimumFractionDigits: 2 })
+                                            : t("Unlimited")}
+                                    </span>
+                                </div>
                                 <div className="company-detail-card span-full">
                                     <span className="detail-label">📍 {t("Address Line 1")}</span>
                                     <span className="detail-value">{viewingCompany.addressLine1 || viewingCompany.address || "—"}</span>
@@ -666,6 +693,7 @@ function CompaniesPage() {
                             <th>{t("Phone")}</th>
                             <th>{t("Location")}</th>
                             <th>{t("TIN")}</th>
+                            <th>{t("Credit Limit")}</th>
                             <th style={{ textAlign: "right" }}>{t("Actions")}</th>
                         </tr>
                     </thead>
@@ -734,6 +762,11 @@ function CompaniesPage() {
                                         </div>
                                     </td>
                                     <td>{company.tin || "—"}</td>
+                                    <td>
+                                        {company.creditLimit
+                                            ? Number(company.creditLimit).toLocaleString(undefined, { minimumFractionDigits: 2 })
+                                            : t("Unlimited")}
+                                    </td>
                                     <td style={{ textAlign: "right" }}>
                                         <div style={{ display: "inline-flex", gap: "6px" }}>
                                             <button
@@ -767,7 +800,7 @@ function CompaniesPage() {
                         })}
                         {filteredCompanies.length === 0 && (
                             <tr>
-                                <td className="table-empty-state" colSpan="8">
+                                <td className="table-empty-state" colSpan="9">
                                     {loading
                                         ? t("Loading companies…")
                                         : searchQuery

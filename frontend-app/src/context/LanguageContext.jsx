@@ -507,7 +507,28 @@ const amTranslations = {
     "Custom user-defined financing rates applied for this deal.": "ለዚህ ውል በተጠቃሚ የተገለጹ ብጁ የፋይናንስ ተመኖች ተግብረዋል።",
     "EN": "EN",
     "AM": "አማ",
-    "OM": "OM"
+    "OM": "OM",
+    "Credit Limit": "የብድር ገደብ",
+    "Exposure Cap (Optional)": "የተጋላጭነት ገደብ (አማራጭ)",
+    "Unlimited": "ያልተገደበ",
+    "PORTFOLIO & RISK": "ፖርትፎሊዮ እና ስጋት",
+    "Exposure & Receivables Aging": "ተጋላጭነት እና የክፍያ ዕድሜ ትንተና",
+    "Collection rate": "የስብስብ መጠን",
+    "Active Financed Exposure": "ንቁ የተደገፈ ተጋላጭነት",
+    "Open financing commitments": "ክፍት የፋይናንስ ግዴታዎች",
+    "Total Collected": "ጠቅላላ የተሰበሰበ",
+    "Repayments received": "የተቀበሉ ክፍያዎች",
+    "Outstanding Balance": "ቀሪ ክፍያ",
+    "Remaining financed principal": "ቀሪ የተደገፈ ዋና ገንዘብ",
+    "Fee Income": "የአገልግሎት ገቢ",
+    "Approved & disbursed deal fees": "የጸደቁና የተከፈሉ ውሎች ክፍያ",
+    "Current (Not Due)": "ወቅታዊ (ጊዜው ያልደረሰ)",
+    "1–30 Days Late": "1–30 ቀናት የዘገየ",
+    "31–60 Days Late": "31–60 ቀናት የዘገየ",
+    "61+ Days Late": "61+ ቀናት የዘገየ",
+    "View collections": "ስብስቦችን ይመልከቱ",
+    "Rejected invoices cannot be approved or disbursed.": "ውድቅ የተደረጉ ደረሰኞችን ማጽደቅ ወይም መክፈል አይቻልም።",
+    "A factoring deal already exists for this invoice.": "ለዚህ ደረሰኝ አስቀድሞ የፋክተሪንግ ውል አለ።"
 };
 
 const omTranslations = {
@@ -1017,7 +1038,28 @@ const omTranslations = {
     "Custom user-defined financing rates applied for this deal.": "Waliigaltee kanaaf reetiiwwan dhuunfaa hojiirra oolaniiru.",
     "EN": "EN",
     "AM": "አማ",
-    "OM": "OM"
+    "OM": "OM",
+    "Credit Limit": "Daangaa Liqii",
+    "Exposure Cap (Optional)": "Daangaa Saaxilamummaa (Dirqama miti)",
+    "Unlimited": "Daangaa Hin Qabu",
+    "PORTFOLIO & RISK": "POORTIFOOLIYOO FI BALAA",
+    "Exposure & Receivables Aging": "Saaxilamummaa fi Umurii Kaffaltii",
+    "Collection rate": "Sadarkaa Sassaabbii",
+    "Active Financed Exposure": "Maallaqa Deggerame Hojjetaa Jiru",
+    "Open financing commitments": "Waadaa faayinaansii banaa",
+    "Total Collected": "Ida'ama Sassaabame",
+    "Repayments received": "Kaffaltiiwwan fuudhaman",
+    "Outstanding Balance": "Hafe Kan Kaffalamu",
+    "Remaining financed principal": "Hafe maallaqa deggerame",
+    "Fee Income": "Galii Tajaajilaa",
+    "Approved & disbursed deal fees": "Kaffaltii waliigalteewwan mirkanaa'an",
+    "Current (Not Due)": "Ammaa (Yeroon Hin Geenye)",
+    "1–30 Days Late": "Guyyoota 1–30 Barfate",
+    "31–60 Days Late": "Guyyoota 31–60 Barfate",
+    "61+ Days Late": "Guyyoota 61+ Barfate",
+    "View collections": "Sassaabbii ilaali",
+    "Rejected invoices cannot be approved or disbursed.": "Nagaheewwan didaman mirkaneessuun ykn kaffaluun hin danda'amu.",
+    "A factoring deal already exists for this invoice.": "Nagahee kanaaf waliigalteen faaktariingii duraan jira."
 };
 
 const LanguageContext = createContext(null);

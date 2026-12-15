@@ -2,17 +2,24 @@ package com.fiep.factoring_sys.dashboard;
 
 import com.fiep.factoring_sys.company.CompanyRepository;
 import com.fiep.factoring_sys.credit.CreditAssessmentRepository;
-import com.fiep.factoring_sys.factoring.FactoringStatus;
+import com.fiep.factoring_sys.dashboard.DashboardPortfolioSummary.AgingBucket;
+import com.fiep.factoring_sys.factoring.FactoringDeal;
 import com.fiep.factoring_sys.factoring.FactoringDealRepository;
+import com.fiep.factoring_sys.factoring.FactoringStatus;
+import com.fiep.factoring_sys.invoice.Invoice;
 import com.fiep.factoring_sys.invoice.InvoiceRepository;
 import com.fiep.factoring_sys.invoice.InvoiceVerificationStatus;
+import com.fiep.factoring_sys.payment.PaymentCollectionItem;
 import com.fiep.factoring_sys.payment.PaymentRepository;
+import com.fiep.factoring_sys.payment.PaymentService;
 import com.fiep.factoring_sys.payment.PaymentStatus;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -29,18 +36,21 @@ public class DashboardStatisticsController {
     private final FactoringDealRepository factoringDealRepository;
     private final InvoiceRepository invoiceRepository;
     private final PaymentRepository paymentRepository;
+    private final PaymentService paymentService;
 
     public DashboardStatisticsController(
             CompanyRepository companyRepository,
             CreditAssessmentRepository creditAssessmentRepository,
             FactoringDealRepository factoringDealRepository,
             InvoiceRepository invoiceRepository,
-            PaymentRepository paymentRepository) {
+            PaymentRepository paymentRepository,
+            PaymentService paymentService) {
         this.companyRepository = companyRepository;
         this.creditAssessmentRepository = creditAssessmentRepository;
         this.factoringDealRepository = factoringDealRepository;
         this.invoiceRepository = invoiceRepository;
         this.paymentRepository = paymentRepository;
+        this.paymentService = paymentService;
     }
 
     @GetMapping("/statistics")
@@ -114,6 +124,84 @@ public class DashboardStatisticsController {
         }
 
         return items;
+    }
+
+    @GetMapping("/portfolio")
+    public DashboardPortfolioSummary getPortfolioSummary() {
+        BigDecimal totalInvoiceVolume = invoiceRepository.findAll().stream()
+                .map(Invoice::getAmount)
+                .filter(a -> a != null)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+        List<FactoringDeal> deals = factoringDealRepository.findAll();
+        BigDecimal totalFinanced = BigDecimal.ZERO;
+        BigDecimal activeFinancedExposure = BigDecimal.ZERO;
+        BigDecimal totalFeeEarned = BigDecimal.ZERO;
+
+        for (FactoringDeal deal : deals) {
+            BigDecimal financed = deal.getFinancedAmount() != null ? deal.getFinancedAmount() : BigDecimal.ZERO;
+            BigDecimal fee = deal.getFee() != null ? deal.getFee() : BigDecimal.ZERO;
+            totalFinanced = totalFinanced.add(financed);
+            if (deal.getStatus() != FactoringStatus.CLOSED) {
+                activeFinancedExposure = activeFinancedExposure.add(financed);
+            }
+            if (deal.getStatus() != FactoringStatus.PENDING) {
+                totalFeeEarned = totalFeeEarned.add(fee);
+            }
+        }
+
+        List<PaymentCollectionItem> collections = paymentService.getCollections();
+        BigDecimal totalCollected = BigDecimal.ZERO;
+
+        long currentCount = 0;
+        BigDecimal currentAmt = BigDecimal.ZERO;
+        long d1To30Count = 0;
+        BigDecimal d1To30Amt = BigDecimal.ZERO;
+        long d31To60Count = 0;
+        BigDecimal d31To60Amt = BigDecimal.ZERO;
+        long d61PlusCount = 0;
+        BigDecimal d61PlusAmt = BigDecimal.ZERO;
+
+        for (PaymentCollectionItem item : collections) {
+            BigDecimal amt = item.amount() != null ? item.amount() : BigDecimal.ZERO;
+            if (item.status() == PaymentStatus.RECEIVED) {
+                totalCollected = totalCollected.add(amt);
+                continue;
+            }
+            long daysLate = item.daysLate();
+            if (daysLate <= 0) {
+                currentCount++;
+                currentAmt = currentAmt.add(amt);
+            } else if (daysLate <= 30) {
+                d1To30Count++;
+                d1To30Amt = d1To30Amt.add(amt);
+            } else if (daysLate <= 60) {
+                d31To60Count++;
+                d31To60Amt = d31To60Amt.add(amt);
+            } else {
+                d61PlusCount++;
+                d61PlusAmt = d61PlusAmt.add(amt);
+            }
+        }
+
+        BigDecimal outstandingReceivableBalance = totalFinanced.subtract(totalCollected).max(BigDecimal.ZERO);
+        BigDecimal collectionRatePercent = totalFinanced.signum() > 0
+                ? totalCollected.multiply(new BigDecimal("100"))
+                        .divide(totalFinanced, 1, RoundingMode.HALF_UP)
+                        .min(new BigDecimal("100.0"))
+                : BigDecimal.ZERO;
+
+        return new DashboardPortfolioSummary(
+                totalInvoiceVolume,
+                activeFinancedExposure,
+                totalFeeEarned,
+                totalCollected,
+                outstandingReceivableBalance,
+                collectionRatePercent,
+                new AgingBucket(currentCount, currentAmt),
+                new AgingBucket(d1To30Count, d1To30Amt),
+                new AgingBucket(d31To60Count, d31To60Amt),
+                new AgingBucket(d61PlusCount, d61PlusAmt));
     }
 
     private void addIfPresent(

@@ -10,6 +10,8 @@ import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.PositiveOrZero;
+import java.math.BigDecimal;
 import java.util.UUID;
 
 @Entity
@@ -57,6 +59,10 @@ public class Company {
 
     @Column(name = "tin")
     private String tin;
+
+    @PositiveOrZero(message = "Credit limit must be zero or positive")
+    @Column(name = "credit_limit")
+    private BigDecimal creditLimit;
 
     @Column(name = "company_name")
     private String companyName;
@@ -221,6 +227,14 @@ public class Company {
 
     public void setTin(String tin) {
         this.tin = tin;
+    }
+
+    public BigDecimal getCreditLimit() {
+        return creditLimit;
+    }
+
+    public void setCreditLimit(BigDecimal creditLimit) {
+        this.creditLimit = creditLimit;
     }
 
     public String getCompanyName() {

@@ -4,6 +4,7 @@ import AppIcon from "../components/AppIcon";
 import { useAuth } from "../context/useAuth";
 import {
     getDashboardAttention,
+    getDashboardPortfolio,
     getDashboardStatistics
 } from "../services/dashboardService";
 import { useLanguage } from "../context/LanguageContext";
@@ -75,6 +76,7 @@ function DashboardPage() {
     const [attentionItems, setAttentionItems] = useState([]);
     const [attentionLoading, setAttentionLoading] = useState(true);
     const [attentionError, setAttentionError] = useState("");
+    const [portfolio, setPortfolio] = useState(null);
     const [retryCount, setRetryCount] = useState(0);
 
     useEffect(() => {
@@ -119,6 +121,16 @@ function DashboardPage() {
             .finally(() => {
                 if (!controller.signal.aborted) {
                     setAttentionLoading(false);
+                }
+            });
+
+        getDashboardPortfolio(controller.signal)
+            .then((data) => {
+                setPortfolio(data);
+            })
+            .catch((error) => {
+                if (error.code === "ERR_CANCELED") {
+                    return;
                 }
             });
 
@@ -242,6 +254,72 @@ function DashboardPage() {
                         </Link>
                     ))}
                 </div>
+            )}
+
+            {portfolio && (
+                <section className="dashboard-attention" aria-labelledby="portfolio-title">
+                    <div className="dashboard-section-heading">
+                        <div>
+                            <span className="section-eyebrow">{t("PORTFOLIO & RISK")}</span>
+                            <h2 id="portfolio-title">{t("Exposure & Receivables Aging")}</h2>
+                        </div>
+                        <span className="live-indicator">
+                            <span />
+                            {t("Collection rate")}: {Number(portfolio.collectionRatePercent || 0).toFixed(1)}%
+                        </span>
+                    </div>
+
+                    <div className="stats-grid" style={{ marginBottom: "16px" }}>
+                        <div className="stat-card">
+                            <span className="stat-label">{t("Active Financed Exposure")}</span>
+                            <strong className="stat-value">
+                                {Number(portfolio.activeFinancedExposure || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                            </strong>
+                            <span className="stat-description">{t("Open financing commitments")}</span>
+                        </div>
+                        <div className="stat-card">
+                            <span className="stat-label">{t("Total Collected")}</span>
+                            <strong className="stat-value">
+                                {Number(portfolio.totalCollected || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                            </strong>
+                            <span className="stat-description">{t("Repayments received")}</span>
+                        </div>
+                        <div className="stat-card">
+                            <span className="stat-label">{t("Outstanding Balance")}</span>
+                            <strong className="stat-value">
+                                {Number(portfolio.outstandingReceivableBalance || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                            </strong>
+                            <span className="stat-description">{t("Remaining financed principal")}</span>
+                        </div>
+                        <div className="stat-card">
+                            <span className="stat-label">{t("Fee Income")}</span>
+                            <strong className="stat-value">
+                                {Number(portfolio.totalFeeEarned || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                            </strong>
+                            <span className="stat-description">{t("Approved & disbursed deal fees")}</span>
+                        </div>
+                    </div>
+
+                    <div className="attention-grid">
+                        {[
+                            { key: "current", label: "Current (Not Due)", data: portfolio.current },
+                            { key: "days1To30", label: "1–30 Days Late", data: portfolio.days1To30 },
+                            { key: "days31To60", label: "31–60 Days Late", data: portfolio.days31To60 },
+                            { key: "days61Plus", label: "61+ Days Late", data: portfolio.days61Plus }
+                        ].map((bucket) => (
+                            <Link className="attention-card" to="/payments" key={bucket.key}>
+                                <span className="attention-count">{Number(bucket.data?.count || 0).toLocaleString()}</span>
+                                <strong>{t(bucket.label)}</strong>
+                                <span>
+                                    {Number(bucket.data?.amount || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                                </span>
+                                <span className="attention-link">
+                                    {t("View collections")} <AppIcon name="arrow" />
+                                </span>
+                            </Link>
+                        ))}
+                    </div>
+                </section>
             )}
 
             <section className="dashboard-attention" aria-labelledby="attention-title">

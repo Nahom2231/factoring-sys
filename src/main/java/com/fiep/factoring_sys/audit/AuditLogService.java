@@ -40,6 +40,9 @@ public class AuditLogService {
                     .getContext()
                     .getAuthentication();
 
+    if (authentication == null || authentication.getName() == null || authentication.getName().isBlank()) {
+        return "SYSTEM_SCHEDULER";
+    }
     return authentication.getName();
 }
 

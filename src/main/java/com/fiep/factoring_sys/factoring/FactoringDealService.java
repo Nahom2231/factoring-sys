@@ -1,11 +1,17 @@
 package com.fiep.factoring_sys.factoring;
 
+import com.fiep.factoring_sys.audit.AuditLogService;
+import com.fiep.factoring_sys.company.Company;
+import com.fiep.factoring_sys.credit.CreditAssessment;
+import com.fiep.factoring_sys.credit.CreditAssessmentRepository;
+import com.fiep.factoring_sys.credit.CreditDecision;
 import com.fiep.factoring_sys.exception.ResourceNotFoundException;
 import com.fiep.factoring_sys.invoice.Invoice;
 import com.fiep.factoring_sys.invoice.InvoiceRepository;
+import com.fiep.factoring_sys.invoice.InvoiceVerificationStatus;
+import com.fiep.factoring_sys.payment.PaymentRepository;
 import com.fiep.factoring_sys.pricing.PricingRule;
 import com.fiep.factoring_sys.pricing.PricingRuleRepository;
-import com.fiep.factoring_sys.payment.PaymentRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -14,7 +20,9 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 @Service
@@ -27,21 +35,36 @@ public class FactoringDealService {
     @Autowired(required = false)
     private PaymentRepository paymentRepository;
 
+    @Autowired(required = false)
+    private CreditAssessmentRepository creditAssessmentRepository;
+
+    @Autowired(required = false)
+    private AuditLogService auditLogService;
+
     public FactoringDealService(
             FactoringDealRepository repository,
             InvoiceRepository invoiceRepository) {
         this(repository, invoiceRepository, null);
     }
 
+    public FactoringDealService(
+            FactoringDealRepository repository,
+            InvoiceRepository invoiceRepository,
+            PricingRuleRepository pricingRuleRepository) {
+        this(repository, invoiceRepository, pricingRuleRepository, null);
+    }
+
     @Autowired
     public FactoringDealService(
             FactoringDealRepository repository,
             InvoiceRepository invoiceRepository,
-            @Autowired(required = false) PricingRuleRepository pricingRuleRepository) {
+            @Autowired(required = false) PricingRuleRepository pricingRuleRepository,
+            @Autowired(required = false) CreditAssessmentRepository creditAssessmentRepository) {
 
         this.repository = repository;
         this.invoiceRepository = invoiceRepository;
         this.pricingRuleRepository = pricingRuleRepository;
+        this.creditAssessmentRepository = creditAssessmentRepository;
     }
 
     public FactoringDeal createDeal(FactoringDeal deal) {
@@ -50,7 +73,11 @@ public class FactoringDealService {
         }
 
         calculateAmounts(deal);
-        return repository.save(deal);
+        enforceUnderwritingGuardrails(deal, deal.getInvoice(), null);
+        FactoringDeal saved = repository.save(deal);
+        FactoringStatus statusForAudit = saved != null ? saved.getStatus() : deal.getStatus();
+        logAudit("CREATE DEAL (" + statusForAudit + ")");
+        return saved;
     }
 
     public List<FactoringDeal> getAllDeals() {
@@ -68,8 +95,12 @@ public class FactoringDealService {
         existing.setAdvanceRatePercent(updatedDeal.getAdvanceRatePercent());
         existing.setFeeRatePercent(updatedDeal.getFeeRatePercent());
         calculateAmounts(existing);
+        enforceUnderwritingGuardrails(existing, existing.getInvoice(), id);
 
-        return repository.save(existing);
+        FactoringDeal saved = repository.save(existing);
+        FactoringStatus statusForAudit = saved != null ? saved.getStatus() : existing.getStatus();
+        logAudit("UPDATE DEAL (" + statusForAudit + ")");
+        return saved;
     }
 
     @Transactional
@@ -81,6 +112,7 @@ public class FactoringDealService {
             paymentRepository.deleteByFactoringDealId(id);
         }
         repository.deleteByDealId(id);
+        logAudit("DELETE DEAL");
     }
 
     private void calculateAmounts(FactoringDeal deal) {
@@ -161,6 +193,79 @@ public class FactoringDealService {
 
         if (deal.getPricingRuleName() == null || deal.getPricingRuleName().isBlank()) {
             deal.setPricingRuleName(resolvedRule != null ? resolvedRule.getName() : "Custom");
+        }
+    }
+
+    private void enforceUnderwritingGuardrails(FactoringDeal deal, Invoice invoice, UUID excludedDealId) {
+        if (invoice.getId() != null) {
+            boolean duplicate = excludedDealId == null
+                    ? repository.existsByInvoiceId(invoice.getId())
+                    : repository.existsByInvoiceIdAndIdNot(invoice.getId(), excludedDealId);
+            if (duplicate) {
+                throw new ResponseStatusException(
+                        HttpStatus.BAD_REQUEST,
+                        "A factoring deal already exists for this invoice.");
+            }
+        }
+
+        FactoringStatus targetStatus = deal.getStatus();
+        if (targetStatus != FactoringStatus.APPROVED && targetStatus != FactoringStatus.DISBURSED) {
+            return;
+        }
+
+        if (invoice.getVerificationStatus() == InvoiceVerificationStatus.REJECTED) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Rejected invoices cannot be approved or disbursed.");
+        }
+
+        Map<UUID, Company> linkedCompanies = new LinkedHashMap<>();
+        addLinkedCompany(linkedCompanies, invoice.getCarrier());
+        addLinkedCompany(linkedCompanies, invoice.getShipper());
+        addLinkedCompany(linkedCompanies, invoice.getCompany());
+
+        for (Company company : linkedCompanies.values()) {
+            if (creditAssessmentRepository != null) {
+                List<CreditAssessment> assessments = creditAssessmentRepository.findByCompanyId(company.getId());
+                if (assessments != null && !assessments.isEmpty()) {
+                    CreditAssessment latest = assessments.get(assessments.size() - 1);
+                    if (latest.getDecision() == CreditDecision.NO_BUY) {
+                        String label = company.getCompanyName() != null ? company.getCompanyName() : "this company";
+                        throw new ResponseStatusException(
+                                HttpStatus.BAD_REQUEST,
+                                "Cannot approve or disburse: credit assessment for " + label + " is NO_BUY.");
+                    }
+                }
+            }
+
+            BigDecimal creditLimit = company.getCreditLimit();
+            if (creditLimit != null && creditLimit.signum() > 0 && deal.getFinancedAmount() != null) {
+                BigDecimal openExposure = repository.sumOpenExposureByCompany(company.getId(), excludedDealId);
+                if (openExposure == null) {
+                    openExposure = BigDecimal.ZERO;
+                }
+                BigDecimal projected = openExposure.add(deal.getFinancedAmount());
+                if (projected.compareTo(creditLimit) > 0) {
+                    BigDecimal remaining = creditLimit.subtract(openExposure).max(BigDecimal.ZERO);
+                    String label = company.getCompanyName() != null ? company.getCompanyName() : "company";
+                    throw new ResponseStatusException(
+                            HttpStatus.BAD_REQUEST,
+                            "Financed amount exceeds credit limit for " + label
+                                    + ". Remaining limit: " + remaining.toPlainString());
+                }
+            }
+        }
+    }
+
+    private void addLinkedCompany(Map<UUID, Company> map, Company company) {
+        if (company != null && company.getId() != null) {
+            map.putIfAbsent(company.getId(), company);
+        }
+    }
+
+    private void logAudit(String action) {
+        if (auditLogService != null) {
+            auditLogService.log(auditLogService.getCurrentUser(), action);
         }
     }
 

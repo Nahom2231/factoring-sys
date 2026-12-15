@@ -1,7 +1,12 @@
 package com.fiep.factoring_sys.factoring;
 
+import com.fiep.factoring_sys.company.Company;
+import com.fiep.factoring_sys.credit.CreditAssessment;
+import com.fiep.factoring_sys.credit.CreditAssessmentRepository;
+import com.fiep.factoring_sys.credit.CreditDecision;
 import com.fiep.factoring_sys.invoice.Invoice;
 import com.fiep.factoring_sys.invoice.InvoiceRepository;
+import com.fiep.factoring_sys.invoice.InvoiceVerificationStatus;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -33,6 +38,9 @@ class FactoringDealServiceTest {
 
     @Mock
     private PricingRuleRepository pricingRuleRepository;
+
+    @Mock
+    private CreditAssessmentRepository creditAssessmentRepository;
 
     @InjectMocks
     private FactoringDealService service;
@@ -156,6 +164,62 @@ class FactoringDealServiceTest {
         assertEquals(new BigDecimal("950.00"), result.getFinancedAmount());
         assertEquals(new BigDecimal("15.00"), result.getFee());
         assertEquals(new BigDecimal("935.00"), result.getNetDisbursement());
+    }
+
+    @Test
+    void rejectsApprovalForRejectedInvoice() {
+        Invoice invoice = invoice(new BigDecimal("1000.00"));
+        invoice.setVerificationStatus(InvoiceVerificationStatus.REJECTED);
+        FactoringDeal deal = deal(invoice, "85", "3");
+        deal.setStatus(FactoringStatus.APPROVED);
+        when(invoiceRepository.findById(invoice.getId())).thenReturn(Optional.of(invoice));
+
+        assertThrows(ResponseStatusException.class, () -> service.createDeal(deal));
+        verify(repository, never()).save(any(FactoringDeal.class));
+    }
+
+    @Test
+    void rejectsApprovalWhenCompanyHasNoBuyDecision() {
+        Company carrier = new Company();
+        carrier.setId(UUID.randomUUID());
+        carrier.setCompanyName("Risky Transport");
+        Invoice invoice = invoice(new BigDecimal("1000.00"));
+        invoice.setCarrier(carrier);
+
+        CreditAssessment assessment = new CreditAssessment();
+        assessment.setCompany(carrier);
+        assessment.setDecision(CreditDecision.NO_BUY);
+
+        FactoringDeal deal = deal(invoice, "85", "3");
+        deal.setStatus(FactoringStatus.APPROVED);
+        when(invoiceRepository.findById(invoice.getId())).thenReturn(Optional.of(invoice));
+        when(creditAssessmentRepository.findByCompanyId(carrier.getId()))
+                .thenReturn(java.util.List.of(assessment));
+
+        assertThrows(ResponseStatusException.class, () -> service.createDeal(deal));
+        verify(repository, never()).save(any(FactoringDeal.class));
+    }
+
+    @Test
+    void rejectsApprovalWhenCompanyCreditLimitExceeded() {
+        Company carrier = new Company();
+        carrier.setId(UUID.randomUUID());
+        carrier.setCompanyName("Capped Carrier");
+        carrier.setCreditLimit(new BigDecimal("1000.00"));
+
+        Invoice invoice = invoice(new BigDecimal("1000.00"));
+        invoice.setCarrier(carrier);
+
+        FactoringDeal deal = deal(invoice, "85", "3");
+        deal.setStatus(FactoringStatus.DISBURSED);
+        when(invoiceRepository.findById(invoice.getId())).thenReturn(Optional.of(invoice));
+        when(creditAssessmentRepository.findByCompanyId(carrier.getId()))
+                .thenReturn(java.util.List.of());
+        when(repository.sumOpenExposureByCompany(carrier.getId(), null))
+                .thenReturn(new BigDecimal("400.00"));
+
+        assertThrows(ResponseStatusException.class, () -> service.createDeal(deal));
+        verify(repository, never()).save(any(FactoringDeal.class));
     }
 
     private Invoice invoice(BigDecimal amount) {

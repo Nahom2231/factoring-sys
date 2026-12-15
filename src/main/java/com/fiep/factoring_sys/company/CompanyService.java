@@ -65,6 +65,7 @@ public class CompanyService {
         company.setState(updatedCompany.getState());
         company.setCountry(updatedCompany.getCountry());
         company.setTin(updatedCompany.getTin());
+        company.setCreditLimit(updatedCompany.getCreditLimit());
         company.setCompanyName(updatedCompany.getCompanyName());
         company.setAddress(updatedCompany.getAddress());
         company.syncLegacyFields();
