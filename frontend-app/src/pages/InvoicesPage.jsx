@@ -7,13 +7,18 @@ import {
     uploadInvoice,
     verifyInvoice
 } from "../services/invoiceService";
-import { getCompanyOptions } from "../services/companyService";
+import { getCompanyOptions, createCompany } from "../services/companyService";
 import ModuleIntro from "../components/ModuleIntro";
 import CsvExportButton from "../components/CsvExportButton";
+import { useAuth } from "../context/useAuth";
 import { useLanguage } from "../context/LanguageContext";
 
+const CUSTOM_OPTION = "__CUSTOM__";
+
 function InvoicesPage() {
+    const { user } = useAuth();
     const { t } = useLanguage();
+    const isAdmin = user?.role === "ADMIN";
 
     const [invoices, setInvoices] = useState([]);
     const [loading, setLoading] = useState(true);
@@ -28,8 +33,12 @@ function InvoicesPage() {
     // Form fields
     const [invoiceNumber, setInvoiceNumber] = useState("");
     const [selectedCarrier, setSelectedCarrier] = useState("");
+    const [carrierName, setCarrierName] = useState("");
     const [selectedShipper, setSelectedShipper] = useState("");
     const [shipperName, setShipperName] = useState("");
+    const [saveShipperToCompanies, setSaveShipperToCompanies] = useState(false);
+    const [shipperPhone, setShipperPhone] = useState("");
+    const [shipperEmail, setShipperEmail] = useState("");
     const [amount, setAmount] = useState("");
     const [issueDate, setIssueDate] = useState("");
     const [dueDate, setDueDate] = useState("");
@@ -97,8 +106,12 @@ function InvoicesPage() {
         setEditingId(null);
         setInvoiceNumber("");
         setSelectedCarrier("");
+        setCarrierName("");
         setSelectedShipper("");
         setShipperName("");
+        setSaveShipperToCompanies(false);
+        setShipperPhone("");
+        setShipperEmail("");
         setAmount("");
         setIssueDate("");
         setDueDate("");
@@ -109,9 +122,18 @@ function InvoicesPage() {
     const handleEdit = (invoice) => {
         setEditingId(invoice.id);
         setInvoiceNumber(invoice.invoiceNumber || "");
-        setSelectedCarrier(invoice.carrier?.id || invoice.company?.id || "");
-        setSelectedShipper(invoice.shipper?.id || "");
-        setShipperName(invoice.shipperName || invoice.buyerName || "");
+        const existingCarrierId = invoice.carrier?.id || invoice.company?.id || "";
+        const existingCarrierName = invoice.carrierName || invoice.carrier?.tradeName || invoice.carrier?.companyName || invoice.company?.companyName || "";
+        setSelectedCarrier(existingCarrierId || (existingCarrierName ? CUSTOM_OPTION : ""));
+        setCarrierName(existingCarrierName);
+
+        const existingShipperId = invoice.shipper?.id || "";
+        const existingShipperName = invoice.shipperName || invoice.buyerName || "";
+        setSelectedShipper(existingShipperId || (existingShipperName ? CUSTOM_OPTION : ""));
+        setShipperName(existingShipperName);
+        setSaveShipperToCompanies(false);
+        setShipperPhone("");
+        setShipperEmail("");
         setAmount(invoice.amount !== undefined && invoice.amount !== null ? String(invoice.amount) : "");
         setIssueDate(invoice.issueDate || invoice.dueDate || "");
         setDueDate(invoice.dueDate || "");
@@ -122,6 +144,9 @@ function InvoicesPage() {
     const handleSubmit = async (e) => {
         if (e && e.preventDefault) e.preventDefault();
 
+        const isCustomCarrier = selectedCarrier === CUSTOM_OPTION;
+        const isCustomShipper = selectedShipper === CUSTOM_OPTION;
+
         if (!invoiceNumber.trim()) {
             setFeedback({
                 type: "error",
@@ -130,7 +155,7 @@ function InvoicesPage() {
             return;
         }
 
-        if (!selectedCarrier) {
+        if ((!selectedCarrier || isCustomCarrier) && !carrierName.trim()) {
             setFeedback({
                 type: "error",
                 message: t("Carrier is required")
@@ -138,10 +163,18 @@ function InvoicesPage() {
             return;
         }
 
-        if (!selectedShipper && !shipperName.trim()) {
+        if ((!selectedShipper || isCustomShipper) && !shipperName.trim()) {
             setFeedback({
                 type: "error",
                 message: t("Shipper is required")
+            });
+            return;
+        }
+
+        if (isCustomShipper && isAdmin && saveShipperToCompanies && !shipperPhone.trim()) {
+            setFeedback({
+                type: "error",
+                message: t("Shipper phone number is required when adding to Companies.")
             });
             return;
         }
@@ -170,29 +203,49 @@ function InvoicesPage() {
             return;
         }
 
-        const selectedCarrierObj = companies.find((c) => c.id === selectedCarrier);
-        const carrierCompanyName = selectedCarrierObj?.displayName || selectedCarrierObj?.companyName || "";
+        const selectedCarrierObj = !isCustomCarrier ? companies.find((c) => c.id === selectedCarrier) : null;
+        const carrierCompanyName = selectedCarrierObj?.displayName || selectedCarrierObj?.companyName || carrierName.trim();
 
-        const selectedShipperObj = companies.find((c) => c.id === selectedShipper);
+        let resolvedShipperId = !isCustomShipper && selectedShipper ? selectedShipper : null;
+        const selectedShipperObj = resolvedShipperId ? companies.find((c) => c.id === resolvedShipperId) : null;
         const shipperCompanyName = selectedShipperObj?.displayName || selectedShipperObj?.companyName || shipperName.trim();
-
-        const payload = {
-            invoiceNumber: invoiceNumber.trim(),
-            carrier: { id: selectedCarrier },
-            carrierName: carrierCompanyName,
-            company: { id: selectedCarrier },
-            shipper: selectedShipper ? { id: selectedShipper } : null,
-            shipperName: shipperCompanyName,
-            buyerName: shipperCompanyName,
-            amount: Number(amount),
-            issueDate,
-            dueDate
-        };
 
         setSubmitting(true);
         setFeedback(null);
 
         try {
+            if (isCustomShipper && isAdmin && saveShipperToCompanies) {
+                const companyPayload = {
+                    tradeName: shipperCompanyName,
+                    legalName: shipperCompanyName,
+                    companyName: shipperCompanyName,
+                    kind: "Shipper",
+                    phone: shipperPhone.trim(),
+                    ...(shipperEmail.trim() ? { email: shipperEmail.trim() } : {})
+                };
+                const createdCompany = await createCompany(companyPayload);
+                if (createdCompany?.id) {
+                    resolvedShipperId = createdCompany.id;
+                    const updatedOptions = await getCompanyOptions().catch(() => null);
+                    if (updatedOptions) {
+                        setCompanies(updatedOptions);
+                    }
+                }
+            }
+
+            const payload = {
+                invoiceNumber: invoiceNumber.trim(),
+                carrier: selectedCarrier && !isCustomCarrier ? { id: selectedCarrier } : null,
+                carrierName: carrierCompanyName,
+                company: selectedCarrier && !isCustomCarrier ? { id: selectedCarrier } : null,
+                shipper: resolvedShipperId ? { id: resolvedShipperId } : null,
+                shipperName: shipperCompanyName,
+                buyerName: shipperCompanyName,
+                amount: Number(amount),
+                issueDate,
+                dueDate
+            };
+
             if (editingId) {
                 await updateInvoice(editingId, payload);
                 setFeedback({
@@ -361,7 +414,7 @@ function InvoicesPage() {
                                         />
                                     </label>
 
-                                    {/* Carrier Selection (Company, required) */}
+                                    {/* Carrier Selection (Company or Manual Entry) */}
                                     <label htmlFor="invoice-carrier">
                                         <span>
                                             {t("Carrier (required)")} <strong aria-hidden="true">*</strong>
@@ -369,8 +422,17 @@ function InvoicesPage() {
                                         <select
                                             id="invoice-carrier"
                                             value={selectedCarrier}
-                                            onChange={(e) => setSelectedCarrier(e.target.value)}
-                                            disabled={companyOptionsLoading || Boolean(companyOptionsError) || companies.length === 0}
+                                            onChange={(e) => {
+                                                const val = e.target.value;
+                                                setSelectedCarrier(val);
+                                                if (val === CUSTOM_OPTION) {
+                                                    setCarrierName("");
+                                                } else {
+                                                    const match = companies.find((c) => c.id === val);
+                                                    setCarrierName(match?.displayName || match?.companyName || "");
+                                                }
+                                            }}
+                                            disabled={companyOptionsLoading}
                                             required
                                             aria-describedby="invoice-carrier-help"
                                         >
@@ -380,17 +442,29 @@ function InvoicesPage() {
                                                     {c.displayName || c.companyName}
                                                 </option>
                                             ))}
+                                            <option value={CUSTOM_OPTION}>+ {t("Enter carrier name manually")}</option>
                                         </select>
+                                        {selectedCarrier === CUSTOM_OPTION && (
+                                            <input
+                                                id="invoice-carrier-manual"
+                                                type="text"
+                                                style={{ marginTop: "8px" }}
+                                                placeholder={t("Enter carrier company name")}
+                                                value={carrierName}
+                                                onChange={(e) => setCarrierName(e.target.value)}
+                                                required
+                                            />
+                                        )}
                                         <small id="invoice-carrier-help" className="company-select-note">
                                             {companyOptionsLoading
                                                 ? t("Loading companies…")
-                                                : companies.length === 0
-                                                ? t("No carriers available. An Admin can add companies in the Companies module.")
-                                                : t("Choose the carrier company issuing this invoice.")}
+                                                : companyOptionsError
+                                                ? t(companyOptionsError)
+                                                : t("Choose a registered company or enter the carrier name manually.")}
                                         </small>
                                     </label>
 
-                                    {/* Shipper Selection (Company, dropdown required) */}
+                                    {/* Shipper Selection (Different from Carrier, Dropdown or Manual Entry) */}
                                     <label htmlFor="invoice-shipper">
                                         <span>
                                             {t("Shipper (required)")} <strong aria-hidden="true">*</strong>
@@ -401,10 +475,15 @@ function InvoicesPage() {
                                             onChange={(e) => {
                                                 const val = e.target.value;
                                                 setSelectedShipper(val);
-                                                const match = companies.find((c) => c.id === val);
-                                                setShipperName(match?.displayName || match?.companyName || "");
+                                                if (val === CUSTOM_OPTION) {
+                                                    setShipperName("");
+                                                } else {
+                                                    setSaveShipperToCompanies(false);
+                                                    const match = companies.find((c) => c.id === val);
+                                                    setShipperName(match?.displayName || match?.companyName || "");
+                                                }
                                             }}
-                                            disabled={companyOptionsLoading || Boolean(companyOptionsError) || companies.length === 0}
+                                            disabled={companyOptionsLoading}
                                             required
                                             aria-describedby="invoice-shipper-help"
                                         >
@@ -412,15 +491,55 @@ function InvoicesPage() {
                                             {companies.map((c) => (
                                                 <option key={c.id} value={c.id}>
                                                     {c.displayName || c.companyName}
+                                                    {selectedCarrier === c.id ? ` (${t("Selected as Carrier")})` : ""}
                                                 </option>
                                             ))}
+                                            <option value={CUSTOM_OPTION}>+ {t("Enter shipper name manually")}</option>
                                         </select>
+                                        {selectedShipper === CUSTOM_OPTION && (
+                                            <div style={{ marginTop: "8px", display: "flex", flexDirection: "column", gap: "8px" }}>
+                                                <input
+                                                    id="invoice-shipper-manual"
+                                                    type="text"
+                                                    placeholder={t("Enter shipper / buyer name")}
+                                                    value={shipperName}
+                                                    onChange={(e) => setShipperName(e.target.value)}
+                                                    required
+                                                />
+                                                {isAdmin && (
+                                                    <label style={{ display: "flex", alignItems: "center", gap: "8px", fontSize: "12px", fontWeight: 500, cursor: "pointer" }}>
+                                                        <input
+                                                            type="checkbox"
+                                                            style={{ width: "auto" }}
+                                                            checked={saveShipperToCompanies}
+                                                            onChange={(e) => setSaveShipperToCompanies(e.target.checked)}
+                                                        />
+                                                        <span>{t("Also add this shipper to Companies")}</span>
+                                                    </label>
+                                                )}
+                                                {isAdmin && saveShipperToCompanies && (
+                                                    <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "8px" }}>
+                                                        <input
+                                                            type="tel"
+                                                            placeholder={`${t("Phone")} *`}
+                                                            value={shipperPhone}
+                                                            onChange={(e) => setShipperPhone(e.target.value)}
+                                                            required
+                                                        />
+                                                        <input
+                                                            type="email"
+                                                            placeholder={`${t("Email")} (${t("Optional")})`}
+                                                            value={shipperEmail}
+                                                            onChange={(e) => setShipperEmail(e.target.value)}
+                                                        />
+                                                    </div>
+                                                )}
+                                            </div>
+                                        )}
                                         <small id="invoice-shipper-help" className="company-select-note">
                                             {companyOptionsLoading
                                                 ? t("Loading companies…")
-                                                : companies.length === 0
-                                                ? t("No carriers available. An Admin can add companies in the Companies module.")
-                                                : t("Choose the shipper company.")}
+                                                : t("Shipper and Carrier can be different—pick a company or enter the shipper manually.")}
                                         </small>
                                     </label>
 
@@ -485,7 +604,7 @@ function InvoicesPage() {
                                 <button
                                     type="submit"
                                     className="button button-primary"
-                                    disabled={submitting || companyOptionsLoading || companies.length === 0}
+                                    disabled={submitting}
                                 >
                                     {submitting
                                         ? t("Saving…")
