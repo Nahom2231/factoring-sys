@@ -760,7 +760,7 @@ function FactoringDealsPage() {
                                 type="button"
                                 className="modal-close-btn no-print"
                                 onClick={() => setViewingDeal(null)}
-                                aria-label="Close"
+                                aria-label={t("Close")}
                             >
                                 ✕
                             </button>
@@ -771,23 +771,23 @@ function FactoringDealsPage() {
                             <div className="deal-metric-grid">
                                 <div className="deal-metric-card">
                                     <div className="deal-metric-label">{t("Invoice Amount")}</div>
-                                    <div className="deal-metric-value">{money(viewingDeal.invoiceAmount)} ETB</div>
+                                    <div className="deal-metric-value">{money(viewingDeal.invoiceAmount)} {t("ETB")}</div>
                                 </div>
                                 <div className="deal-metric-card">
                                     <div className="deal-metric-label">
                                         {t("Financed Amount")} ({viewingDeal.advanceRatePercent || 0}%)
                                     </div>
-                                    <div className="deal-metric-value">{money(viewingDeal.financedAmount)} ETB</div>
+                                    <div className="deal-metric-value">{money(viewingDeal.financedAmount)} {t("ETB")}</div>
                                 </div>
                                 <div className="deal-metric-card">
                                     <div className="deal-metric-label">
                                         {t("Fee")} ({viewingDeal.feeRatePercent || 0}%)
                                     </div>
-                                    <div className="deal-metric-value">{money(viewingDeal.fee)} ETB</div>
+                                    <div className="deal-metric-value">{money(viewingDeal.fee)} {t("ETB")}</div>
                                 </div>
                                 <div className="deal-metric-card deal-metric-highlight">
                                     <div className="deal-metric-label">{t("Estimated Net Disbursement")}</div>
-                                    <div className="deal-metric-value">{money(viewingDeal.netDisbursement)} ETB</div>
+                                    <div className="deal-metric-value">{money(viewingDeal.netDisbursement)} {t("ETB")}</div>
                                 </div>
                                 <div className="deal-metric-card">
                                     <div className="deal-metric-label">{t("Holdback Reserve")}</div>
@@ -795,7 +795,7 @@ function FactoringDealsPage() {
                                         {money(
                                             viewingDeal.reserveAmount
                                             ?? Math.max(0, Number(viewingDeal.invoiceAmount || 0) - Number(viewingDeal.financedAmount || 0))
-                                        )} ETB
+                                        )} {t("ETB")}
                                     </div>
                                 </div>
                                 <div className="deal-metric-card">
@@ -952,7 +952,7 @@ function FactoringDealsPage() {
                                     type="button"
                                     className="modal-close-btn"
                                     onClick={() => setShowRuleModal(false)}
-                                    aria-label="Close"
+                                    aria-label={t("Close")}
                                 >
                                     ✕
                                 </button>
@@ -965,7 +965,7 @@ function FactoringDealsPage() {
                                         type="text"
                                         value={newRuleName}
                                         onChange={(e) => setNewRuleName(e.target.value)}
-                                        placeholder="e.g. Express Carrier 92/2.5"
+                                        placeholder={t("e.g. Express Carrier 92/2.5")}
                                         required
                                     />
                                 </label>
@@ -1004,7 +1004,7 @@ function FactoringDealsPage() {
                                         type="text"
                                         value={newRuleDescription}
                                         onChange={(e) => setNewRuleDescription(e.target.value)}
-                                        placeholder="Eligibility criteria, terms, or volume notes"
+                                        placeholder={t("Eligibility criteria, terms, or volume notes")}
                                     />
                                 </label>
 

@@ -308,7 +308,7 @@ function CompaniesPage() {
                                                 </label>
                                                 <input
                                                     id="company-fiep-number"
-                                                    placeholder="e.g. FIEP-ET-10029"
+                                                    placeholder={t("e.g. FIEP-ET-10029")}
                                                     value={fiepNumber}
                                                     onChange={(e) => setFiepNumber(e.target.value)}
                                                 />
@@ -337,7 +337,7 @@ function CompaniesPage() {
                                                 </label>
                                                 <input
                                                     id="company-tin"
-                                                    placeholder="e.g. 0012345678"
+                                                    placeholder={t("e.g. 0012345678")}
                                                     value={tin}
                                                     onChange={(e) => setTin(e.target.value)}
                                                 />
@@ -377,7 +377,7 @@ function CompaniesPage() {
                                                     type="number"
                                                     min="0"
                                                     step="0.01"
-                                                    placeholder="e.g. 500000.00"
+                                                    placeholder={t("e.g. 500000.00")}
                                                     value={creditLimit}
                                                     onChange={(e) => setCreditLimit(e.target.value)}
                                                 />
@@ -399,7 +399,7 @@ function CompaniesPage() {
                                                 <input
                                                     id="company-email"
                                                     type="email"
-                                                    placeholder="operations@company.com"
+                                                    placeholder={t("operations@company.com")}
                                                     value={email}
                                                     onChange={(e) => setEmail(e.target.value)}
                                                 />
@@ -456,7 +456,7 @@ function CompaniesPage() {
                                                 </label>
                                                 <input
                                                     id="company-city"
-                                                    placeholder="e.g. Addis Ababa"
+                                                    placeholder={t("e.g. Addis Ababa")}
                                                     value={city}
                                                     onChange={(e) => setCity(e.target.value)}
                                                 />
@@ -467,7 +467,7 @@ function CompaniesPage() {
                                                 </label>
                                                 <input
                                                     id="company-state"
-                                                    placeholder="e.g. Addis Ababa / Oromia"
+                                                    placeholder={t("e.g. Addis Ababa / Oromia")}
                                                     value={state}
                                                     onChange={(e) => setState(e.target.value)}
                                                 />
@@ -478,7 +478,7 @@ function CompaniesPage() {
                                                 </label>
                                                 <input
                                                     id="company-country"
-                                                    placeholder="e.g. Ethiopia"
+                                                    placeholder={t("e.g. Ethiopia")}
                                                     value={country}
                                                     onChange={(e) => setCountry(e.target.value)}
                                                 />

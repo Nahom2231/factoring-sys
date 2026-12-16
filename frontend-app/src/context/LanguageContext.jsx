@@ -558,7 +558,79 @@ const amTranslations = {
     "Past-due invoices cannot be approved or disbursed.": "ጊዜያቸው ያለፈባቸው ደረሰኞችን ማጽደቅ ወይም መክፈል አይቻልም።",
     "Admin accounts must be created by an existing Admin unless the email includes 'admin'.": "ኢሜይሉ 'admin' ካልያዘ በስተቀር የአስተዳዳሪ መለያዎች በነባር አስተዳዳሪ መፈጠር አለባቸው።",
     "Invoice due date has passed": "የደረሰኙ የመክፈያ ቀን አልፏል",
-    "saving will mark this payment overdue": "ሲቀመጥ ይህ ክፍያ ጊዜው እንዳለፈበት ይመዘገባል"
+    "saving will mark this payment overdue": "ሲቀመጥ ይህ ክፍያ ጊዜው እንዳለፈበት ይመዘገባል",
+    "Something went wrong": "የሆነ ችግር ተከስቷል",
+    "Reload page": "ገጹን እንደገና ጫን",
+    "An unexpected interface error occurred.": "ያልተጠበቀ የገጽታ ስህተት ተከስቷል።",
+    "አማርኛ": "አማርኛ",
+    "Afaan Oromoo": "Afaan Oromoo",
+    "API keys": "የAPI ቁልፎች",
+    "Audit Logs": "የኦዲት መዝገቦች",
+    "Could not load companies.": "ኩባንያዎችን መጫን አልተቻለም።",
+    "Phone number is required": "ስልክ ቁጥር ያስፈልጋል",
+    "Could not delete company.": "ኩባንያውን መሰረዝ አልተቻለም።",
+    "Enter business identity, kind, contact details, and registered address.": "የንግድ መለያ፣ አይነት፣ የመገኛ አድራሻ እና የተመዘገበ አድራሻ ያስገቡ።",
+    "System ID": "የስርዓት መለያ",
+    "e.g. FIEP-ET-10029": "ምሳሌ FIEP-ET-10029",
+    "Business Role": "የንግድ ሚና",
+    "Tax Identification": "የግብር መለያ (TIN)",
+    "e.g. 0012345678": "ምሳሌ 0012345678",
+    "Registered Entity": "የተመዘገበ አካል",
+    "Official Registered Legal Name": "ይፋዊ የተመዘገበ ህጋዊ ስም",
+    "Operating Brand": "የንግድ ስም",
+    "Commercial / Trading Name": "የንግድ / የስራ ስም",
+    "e.g. 500000.00": "ምሳሌ 500000.00",
+    "Contact Information": "የመገኛ መረጃ",
+    "Official Email": "ይፋዊ ኢሜይል",
+    "operations@company.com": "operations@company.com",
+    "Direct Number": "ቀጥታ ስልክ",
+    "Registered Address": "የተመዘገበ አድራሻ",
+    "Street, Building, Sub-city": "መንገድ፣ ህንጻ፣ ክፍለ ከተማ",
+    "Street Address, Building Name, House / Office Number, Sub-city": "የመንገድ አድራሻ፣ የህንጻ ስም፣ የቤት/ቢሮ ቁጥር፣ ክፍለ ከተማ",
+    "Floor / Suite (Optional)": "ፎቅ / ቢሮ (አማራጭ)",
+    "Floor, Suite, Unit (Optional)": "ፎቅ፣ ክፍል፣ ቁጥር (አማራጭ)",
+    "e.g. Addis Ababa": "ምሳሌ አዲስ አበባ",
+    "e.g. Addis Ababa / Oromia": "ምሳሌ አዲስ አበባ / ኦሮሚያ",
+    "e.g. Ethiopia": "ምሳሌ ኢትዮጵያ",
+    "Complete company profile and registered entities": "የኩባንያውን ሙሉ መገለጫ እና የተመዘገቡ አካላት ይመልከቱ",
+    "Location": "አድራሻ / ቦታ",
+    "View company details": "የኩባንያ ዝርዝሮችን ይመልከቱ",
+    "No companies matching your search.": "ከፍለጋዎ ጋር የሚዛመድ ኩባንያ አልተገኘም።",
+    "Could not load credit assessments.": "የብድር ግምገማዎችን መጫን አልተቻለም።",
+    "Could not save the credit assessment.": "የብድር ግምገማውን ማስቀመጥ አልተቻለም።",
+    "Record a company’s credit score, analyst rationale, and BUY or NO BUY decision.": "የኩባንያውን የብድር ነጥብ፣ የባለሙያ ማብራሪያ እና BUY ወይም NO BUY ውሳኔ ይመዝግቡ።",
+    "e.g. 85": "ምሳሌ 85",
+    "Analyst notes, financial standing, or factoring risk rationale": "የባለሙያ ማስታወሻ፣ የፋይናንስ አቋም ወይም የፋክተሪንግ ስጋት ምክንያት",
+    "Rule Name is required": "የህግ ስም ያስፈልጋል",
+    "Factoring deal saved successfully.": "የፋክተሪንግ ውሉ በተሳካ ሁኔታ ተቀምጧል።",
+    "Link an invoice to a financing decision based on configured pricing rules or custom manual rates.": "በተዋቀሩ የዋጋ ህጎች ወይም በግል ተመኖች ላይ ተመስርቶ ደረሰኙን ከፋይናንስ ውሳኔ ጋር ያገናኙ።",
+    "ETB": "ብር",
+    "e.g. Express Carrier 92/2.5": "ምሳሌ ፈጣን አጓጓዥ 92/2.5",
+    "Eligibility criteria, terms, or volume notes": "የብቁነት መስፈርቶች፣ ውሎች ወይም የመጠን ማስታወሻዎች",
+    "Link an invoice to a financing decision based on configured pricing rules or custom manual rates. Calculates financed amount, fee, and estimated net disbursement.": "በተዋቀሩ የዋጋ ህጎች ወይም በግል ተመኖች ላይ ተመስርቶ ደረሰኙን ከፋይናንስ ውሳኔ ጋር ያገናኙ። የሚከፈለውን መጠን፣ ክፍያ እና የተጣራ ክፍያን ያሰላል።",
+    "Proceed to Reset Password": "የይለፍ ቃል ዳግም ማስጀመርን ቀጥል",
+    "Could not load invoices.": "ደረሰኞችን መጫን አልተቻለም።",
+    "Invoice number is required": "የደረሰኝ ቁጥር ያስፈልጋል",
+    "Amount must be positive": "መጠኑ አዎንታዊ መሆን አለበት",
+    "Due date is required": "የመክፈያ ቀን ያስፈልጋል",
+    "Invoice updated successfully.": "ደረሰኙ በተሳካ ሁኔታ ተዘምኗል።",
+    "Invoice registered successfully.": "ደረሰኙ በተሳካ ሁኔታ ተመዝግቧል።",
+    "Failed to save invoice.": "ደረሰኙን ማስቀመጥ አልተቻለም።",
+    "Invoice deleted successfully.": "ደረሰኙ በተሳካ ሁኔታ ተሰርዟል።",
+    "Could not delete invoice.": "ደረሰኙን መሰረዝ አልተቻለም።",
+    "Invoice verification completed.": "የደረሰኝ ማረጋገጫ ተጠናቋል።",
+    "Register Invoice": "ደረሰኝ መዝግብ",
+    "Enter freight invoice details with required carrier, shipper, issue date, and due date.": "የጭነት ደረሰኝ ዝርዝሮችን አስፈላጊ ከሆኑ አጓጓዥ፣ ላኪ፣ የወጣበት ቀን እና የመክፈያ ቀን ጋር ያስገቡ።",
+    "e.g. INV-2026-0042": "ምሳሌ INV-2026-0042",
+    "Search invoice, shipper, buyer...": "ደረሰኝ፣ ላኪ፣ ገዢ ፈልግ...",
+    "No invoices matching your search.": "ከፍለጋዎ ጋር የሚዛመድ ደረሰኝ አልተገኘም።",
+    "Received / financed": "የተቀበለው / የፋይናንስ መጠን",
+    "Balance": "ቀሪ ሂሳብ",
+    "Maker-checker control: another officer or an Admin must approve or disburse a deal you created.": "የሰሪ-አረጋጋጭ ቁጥጥር፡ እርስዎ የፈጠሩትን ውል ሌላ ባለሙያ ወይም አስተዳዳሪ ማጽደቅ ወይም መክፈል አለበት።",
+    "AUTO-CLOSE DEAL": "ውሉ በራሱ ተዘጋ",
+    "No document has been uploaded.": "ምንም ሰነድ አልተጫነም።",
+    "Document file is no longer available on the server.": "የሰነዱ ፋይል በሰርቨሩ ላይ አይገኝም።",
+    "Could not load the uploaded document.": "የተጫነውን ሰነድ መጫን አልተቻለም።"
 };
 
 const omTranslations = {
@@ -1118,7 +1190,79 @@ const omTranslations = {
     "Past-due invoices cannot be approved or disbursed.": "Nagaheewwan yeroon isaanii darbe mirkaneessuun ykn kaffaluun hin danda'amu.",
     "Admin accounts must be created by an existing Admin unless the email includes 'admin'.": "Imeeliin 'admin' of keessaa qabaachuu baannaan, herrega Admin bulchaa jiruun uumamuu qaba.",
     "Invoice due date has passed": "Guyyaan dhumaa kaffaltii nagahee darbeera",
-    "saving will mark this payment overdue": "yoo olkaawame kaffaltiin kun yeroon darbe jedhamee galmaa'a"
+    "saving will mark this payment overdue": "yoo olkaawame kaffaltiin kun yeroon darbe jedhamee galmaa'a",
+    "Something went wrong": "Rakkoon tokko uumameera",
+    "Reload page": "Fuula irra deebi'ii fe'i",
+    "An unexpected interface error occurred.": "Rakkoon fuula mul'isuu hin eegamne uumameera.",
+    "አማርኛ": "አማርኛ",
+    "Afaan Oromoo": "Afaan Oromoo",
+    "API keys": "Furtuuwwan API",
+    "Audit Logs": "Galmee Odiitii",
+    "Could not load companies.": "Dhaabbilee fe'uun hin danda'amne.",
+    "Phone number is required": "Lakkoofsi bilbilaa barbaachisaadha",
+    "Could not delete company.": "Dhaabbata haquun hin danda'amne.",
+    "Enter business identity, kind, contact details, and registered address.": "Eenyummaa daldalaa, gosa, quunnamtii fi teessoo galmaa'e galchaa.",
+    "System ID": "Eenyummaa Sirnaa",
+    "e.g. FIEP-ET-10029": "fkn FIEP-ET-10029",
+    "Business Role": "Gahee Daldalaa",
+    "Tax Identification": "Lakkoofsa Gibiraa (TIN)",
+    "e.g. 0012345678": "fkn 0012345678",
+    "Registered Entity": "Qaama Galmaa'e",
+    "Official Registered Legal Name": "Maqaa Seeraa Galmaa'e",
+    "Operating Brand": "Maqaa Hojii",
+    "Commercial / Trading Name": "Maqaa Daldalaa",
+    "e.g. 500000.00": "fkn 500000.00",
+    "Contact Information": "Odeeffannoo Quunnamtii",
+    "Official Email": "Imeelii Hojii",
+    "operations@company.com": "operations@company.com",
+    "Direct Number": "Lakkoofsa Bilbilaa Kallattii",
+    "Registered Address": "Teessoo Galmaa'e",
+    "Street, Building, Sub-city": "Daandii, Gamoo, Kutaa Magaalaa",
+    "Street Address, Building Name, House / Office Number, Sub-city": "Teessoo Daandii, Maqaa Gamoo, Lakkoofsa Manaa/Biiroo, Kutaa Magaalaa",
+    "Floor / Suite (Optional)": "Fooqii / Kutaa (Filannoo)",
+    "Floor, Suite, Unit (Optional)": "Fooqii, Kutaa, Lakkoofsa (Filannoo)",
+    "e.g. Addis Ababa": "fkn Finfinnee",
+    "e.g. Addis Ababa / Oromia": "fkn Finfinnee / Oromiyaa",
+    "e.g. Ethiopia": "fkn Itoophiyaa",
+    "Complete company profile and registered entities": "Ibsa dhaabbataa guutuu fi qaamolee galmaa'an",
+    "Location": "Teessoo / Bakka",
+    "View company details": "Bal'ina dhaabbataa ilaali",
+    "No companies matching your search.": "Dhaabbanni barbaacha keessaniin walsimu hin argamne.",
+    "Could not load credit assessments.": "Madaallii liqii fe'uun hin danda'amne.",
+    "Could not save the credit assessment.": "Madaallii liqii olkaawuun hin danda'amne.",
+    "Record a company’s credit score, analyst rationale, and BUY or NO BUY decision.": "Qabxii liqii dhaabbataa, sababa ogeessaa fi murtoo BUY ykn NO BUY galmeessaa.",
+    "e.g. 85": "fkn 85",
+    "Analyst notes, financial standing, or factoring risk rationale": "Yaada ogeessaa, haala faayinaansii ykn sababa sodaa faaktariingii",
+    "Rule Name is required": "Maqaan seeraa barbaachisaadha",
+    "Factoring deal saved successfully.": "Waliigalteen faaktariingii milkaa'inaan olkaa'ameera.",
+    "Link an invoice to a financing decision based on configured pricing rules or custom manual rates.": "Seera gatii qindaa'e ykn reetii dhuunfaa irratti hundaa'uun nagahee murtoo faayinaansii waliin walqabsiisaa.",
+    "ETB": "Birrii",
+    "e.g. Express Carrier 92/2.5": "fkn Geejjiba Saffisaa 92/2.5",
+    "Eligibility criteria, terms, or volume notes": "Ulaagaalee gahumsaa, haalawwan ykn yaadannoo hammamtaa",
+    "Link an invoice to a financing decision based on configured pricing rules or custom manual rates. Calculates financed amount, fee, and estimated net disbursement.": "Seera gatii qindaa'e ykn reetii dhuunfaa irratti hundaa'uun nagahee murtoo faayinaansii waliin walqabsiisaa. Maallaqa deeggaramu, kaffaltii tajaajilaa fi maallaqa qulqulluu kennamu shallaga.",
+    "Proceed to Reset Password": "Jecha Darbii Haaromsuutti Itti Fufi",
+    "Could not load invoices.": "Nagaheewwan fe'uun hin danda'amne.",
+    "Invoice number is required": "Lakkoofsi nagahee barbaachisaadha",
+    "Amount must be positive": "Hammaan poozatiivii ta'uu qaba",
+    "Due date is required": "Guyyaan dhumaa kaffaltii barbaachisaadha",
+    "Invoice updated successfully.": "Nagaheen milkaa'inaan haaromfameera.",
+    "Invoice registered successfully.": "Nagaheen milkaa'inaan galmaa'eera.",
+    "Failed to save invoice.": "Nagahee olkaawuun hin danda'amne.",
+    "Invoice deleted successfully.": "Nagaheen milkaa'inaan haqameera.",
+    "Could not delete invoice.": "Nagahee haquun hin danda'amne.",
+    "Invoice verification completed.": "Mirkaneessi nagahee xumurameera.",
+    "Register Invoice": "Nagahee Galmeessi",
+    "Enter freight invoice details with required carrier, shipper, issue date, and due date.": "Bal'ina nagahee geejjibaa geejjibsiisaa, ergaa, guyyaa bahe fi guyyaa dhumaa kaffaltii waliin galchaa.",
+    "e.g. INV-2026-0042": "fkn INV-2026-0042",
+    "Search invoice, shipper, buyer...": "Nagahee, ergaa, bitaa barbaadi...",
+    "No invoices matching your search.": "Nagaheen barbaacha keessaniin walsimu hin argamne.",
+    "Received / financed": "Fudhatame / deeggarame",
+    "Balance": "Haftee",
+    "Maker-checker control: another officer or an Admin must approve or disburse a deal you created.": "To'annoo hojjetaa-mirkaneessaa: waliigaltee ati uumte ogeessi biraa ykn Admin mirkaneessuu ykn baasuu qaba.",
+    "AUTO-CLOSE DEAL": "WALIIGALTEE OFUMAAN CUFAME",
+    "No document has been uploaded.": "Sanadni tokkoyyuu hin olkaa'amne.",
+    "Document file is no longer available on the server.": "Faayiliin sanadaa sarvara irratti hin argamu.",
+    "Could not load the uploaded document.": "Sanada olkaa'ame fe'uun hin danda'amne."
 };
 
 export function LanguageProvider({ children }) {
@@ -1194,6 +1338,36 @@ export function LanguageProvider({ children }) {
                 return language === "om"
                     ? `WALIIGALTEE OFUMAAN CUFAME: ${match[1]}`
                     : `ውሉ በራሱ ተዘጋ፡ ${match[1]}`;
+            }
+
+            match = text.match(/^(CREATE|UPDATE) DEAL \((.+)\)$/);
+            if (match) {
+                const actionWord = match[1] === "CREATE"
+                    ? (language === "om" ? "WALIIGALTEE UUME" : "ውል ፈጠረ")
+                    : (language === "om" ? "WALIIGALTEE HAAROMSE" : "ውል አዘምኗል");
+                const statusLabel = dict[match[2]] || match[2];
+                return `${actionWord} (${statusLabel})`;
+            }
+
+            match = text.match(/^Cannot approve or disburse: credit assessment for (.+) is NO_BUY\.$/);
+            if (match) {
+                return language === "om"
+                    ? `Mirkaneessuun ykn baasuun hin danda'amu: madaalliin liqii ${match[1]} NO_BUY dha.`
+                    : `ማጽደቅ ወይም መክፈል አይቻልም፡ የ${match[1]} የብድር ግምገማ NO_BUY ነው።`;
+            }
+
+            match = text.match(/^Financed amount exceeds credit limit for (.+)\. Remaining limit: (.+)$/);
+            if (match) {
+                return language === "om"
+                    ? `Maallaqni deeggaramu daangaa liqii ${match[1]} ni darba. Daangaa hafe: ${match[2]}`
+                    : `የፋይናንስ መጠኑ የ${match[1]} የብድር ገደብ ያልፋል። ቀሪ ገደብ፡ ${match[2]}`;
+            }
+
+            match = text.match(/^Received payments cannot exceed the financed amount\. Remaining balance: (.+)$/);
+            if (match) {
+                return language === "om"
+                    ? `Kaffaltiin fudhatame maallaqa deeggarame caaluu hin danda'u. Haftee: ${match[1]}`
+                    : `የተቀበለው ክፍያ ከፋይናንስ መጠኑ መብለጥ አይችልም። ቀሪ ሂሳብ፡ ${match[1]}`;
             }
 
             return text;

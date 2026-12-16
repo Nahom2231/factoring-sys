@@ -388,7 +388,7 @@ function InvoicesPage() {
                     }}
                     role="alert"
                 >
-                    <p>{feedback.message}</p>
+                    <p>{t(feedback.message)}</p>
                 </div>
             )}
 
@@ -418,7 +418,7 @@ function InvoicesPage() {
                                         </span>
                                         <input
                                             id="invoice-number"
-                                            placeholder="e.g. INV-2026-0042"
+                                            placeholder={t("e.g. INV-2026-0042")}
                                             value={invoiceNumber}
                                             onChange={(e) => setInvoiceNumber(e.target.value)}
                                             required

@@ -267,7 +267,7 @@ function CreditAssessmentsPage() {
                                             min="1"
                                             max="100"
                                             step="1"
-                                            placeholder="e.g. 85"
+                                            placeholder={t("e.g. 85")}
                                             value={score}
                                             onChange={(e) => setScore(e.target.value)}
                                             required
