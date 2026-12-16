@@ -225,9 +225,47 @@ public class FactoringDealService {
         deal.setFinancedAmount(financedAmount);
         deal.setFee(fee);
 
+        if (deal.getReserveStatus() != ReserveStatus.RELEASED
+                && deal.getReserveStatus() != ReserveStatus.FORFEITED) {
+            BigDecimal reserve = invoiceAmount.subtract(financedAmount);
+            deal.setReserveStatus(reserve.signum() > 0 ? ReserveStatus.HELD : ReserveStatus.NOT_APPLICABLE);
+        }
+
         if (deal.getPricingRuleName() == null || deal.getPricingRuleName().isBlank()) {
             deal.setPricingRuleName(resolvedRule != null ? resolvedRule.getName() : "Custom");
         }
+    }
+
+    @Transactional
+    public FactoringDeal releaseReserve(UUID id) {
+        FactoringDeal deal = repository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Deal not found"));
+        if (deal.getStatus() != FactoringStatus.CLOSED) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Reserve can only be released after the factoring deal is closed.");
+        }
+        BigDecimal reserveAmount = deal.getReserveAmount();
+        if (reserveAmount == null || reserveAmount.signum() <= 0) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "This deal has no held reserve balance to release.");
+        }
+        if (deal.getReserveStatus() == ReserveStatus.RELEASED) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Reserve balance has already been released.");
+        }
+
+        deal.setReserveStatus(ReserveStatus.RELEASED);
+        deal.setReserveReleasedAmount(reserveAmount);
+        deal.setReserveReleasedAt(LocalDateTime.now());
+        FactoringDeal saved = repository.save(deal);
+        String invoiceLabel = deal.getInvoice() != null && deal.getInvoice().getInvoiceNumber() != null
+                ? ": " + deal.getInvoice().getInvoiceNumber()
+                : "";
+        logAudit("RELEASE RESERVE" + invoiceLabel);
+        return saved;
     }
 
     private void enforceUnderwritingGuardrails(FactoringDeal deal, Invoice invoice, UUID excludedDealId) {
@@ -269,11 +307,11 @@ public class FactoringDealService {
                 List<CreditAssessment> assessments = creditAssessmentRepository.findByCompanyId(company.getId());
                 if (assessments != null && !assessments.isEmpty()) {
                     CreditAssessment latest = assessments.get(assessments.size() - 1);
-                    if (latest.getDecision() == CreditDecision.NO_BUY) {
+                    if (latest.getDecision() != null && latest.getDecision().isDeclined()) {
                         String label = company.getCompanyName() != null ? company.getCompanyName() : "this company";
                         throw new ResponseStatusException(
                                 HttpStatus.BAD_REQUEST,
-                                "Cannot approve or disburse: credit assessment for " + label + " is NO_BUY.");
+                                "Cannot approve or disburse: credit assessment for " + label + " is Do Not Purchase Invoice.");
                     }
                 }
             }

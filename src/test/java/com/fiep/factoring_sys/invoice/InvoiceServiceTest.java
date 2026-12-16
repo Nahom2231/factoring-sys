@@ -129,6 +129,16 @@ class InvoiceServiceTest {
         verify(invoiceRepository).save(invoice);
     }
 
+    @Test
+    void rejectsDuplicateInvoiceNumber() {
+        Invoice invoice = newInvoice(UUID.randomUUID());
+        when(invoiceRepository.existsByInvoiceNumberIgnoreCase("INV-1001")).thenReturn(true);
+
+        org.junit.jupiter.api.Assertions.assertThrows(
+                org.springframework.web.server.ResponseStatusException.class,
+                () -> invoiceService.createInvoice(invoice));
+    }
+
     private Invoice newInvoice(UUID id) {
         Invoice invoice = new Invoice();
         ReflectionTestUtils.setField(invoice, "id", id);

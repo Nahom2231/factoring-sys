@@ -280,7 +280,66 @@ class FactoringDealServiceTest {
 
         assertEquals(new BigDecimal("800.00"), result.getFinancedAmount());
         assertEquals(new BigDecimal("200.00"), result.getReserveAmount());
+        assertEquals(ReserveStatus.HELD, result.getReserveStatus());
         assertEquals(RecourseType.RECOURSE, result.getRecourseType());
+    }
+
+    @Test
+    void rejectsApprovalWhenCompanyHasDoNotPurchaseInvoiceDecision() {
+        Company carrier = new Company();
+        carrier.setId(UUID.randomUUID());
+        carrier.setCompanyName("Declined Carrier");
+        Invoice invoice = invoice(new BigDecimal("1000.00"));
+        invoice.setCarrier(carrier);
+
+        CreditAssessment assessment = new CreditAssessment();
+        assessment.setCompany(carrier);
+        assessment.setDecision(CreditDecision.DO_NOT_PURCHASE_INVOICE);
+
+        FactoringDeal deal = deal(invoice, "85", "3");
+        deal.setStatus(FactoringStatus.APPROVED);
+        when(invoiceRepository.findById(invoice.getId())).thenReturn(Optional.of(invoice));
+        when(creditAssessmentRepository.findByCompanyId(carrier.getId()))
+                .thenReturn(List.of(assessment));
+
+        assertThrows(ResponseStatusException.class, () -> service.createDeal(deal));
+        verify(repository, never()).save(any(FactoringDeal.class));
+    }
+
+    @Test
+    void releasesReserveForClosedDeal() {
+        UUID dealId = UUID.randomUUID();
+        Invoice invoice = invoice(new BigDecimal("1000.00"));
+        invoice.setInvoiceNumber("INV-501");
+        FactoringDeal deal = deal(invoice, "80", "2");
+        deal.setId(dealId);
+        deal.setInvoiceAmount(new BigDecimal("1000.00"));
+        deal.setFinancedAmount(new BigDecimal("800.00"));
+        deal.setStatus(FactoringStatus.CLOSED);
+        deal.setReserveStatus(ReserveStatus.HELD);
+
+        when(repository.findById(dealId)).thenReturn(Optional.of(deal));
+        when(repository.save(deal)).thenReturn(deal);
+
+        FactoringDeal released = service.releaseReserve(dealId);
+
+        assertEquals(ReserveStatus.RELEASED, released.getReserveStatus());
+        assertEquals(new BigDecimal("200.00"), released.getReserveReleasedAmount());
+    }
+
+    @Test
+    void rejectsReleaseReserveWhenDealIsNotClosed() {
+        UUID dealId = UUID.randomUUID();
+        FactoringDeal deal = deal(invoice(new BigDecimal("1000.00")), "80", "2");
+        deal.setId(dealId);
+        deal.setInvoiceAmount(new BigDecimal("1000.00"));
+        deal.setFinancedAmount(new BigDecimal("800.00"));
+        deal.setStatus(FactoringStatus.DISBURSED);
+
+        when(repository.findById(dealId)).thenReturn(Optional.of(deal));
+
+        assertThrows(ResponseStatusException.class, () -> service.releaseReserve(dealId));
+        verify(repository, never()).save(any(FactoringDeal.class));
     }
 
     private Invoice invoice(BigDecimal amount) {

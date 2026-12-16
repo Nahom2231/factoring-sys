@@ -680,7 +680,9 @@
 .status-pill-approved,
 .status-pill-disbursed,
 .status-pill-received,
-.status-pill-buy {
+.status-pill-buy,
+.status-pill-purchase-invoice,
+.status-pill-released {
   border-color: rgba(5, 150, 105, 0.35);
   color: #065f46;
   background: #d1fae5;
@@ -690,7 +692,9 @@
 .dark .status-pill-approved,
 .dark .status-pill-disbursed,
 .dark .status-pill-received,
-.dark .status-pill-buy {
+.dark .status-pill-buy,
+.dark .status-pill-purchase-invoice,
+.dark .status-pill-released {
   border-color: rgba(52, 211, 153, 0.35);
   color: #6ee7b7;
   background: rgba(16, 185, 129, 0.16);
@@ -698,7 +702,9 @@
 
 .status-pill-rejected,
 .status-pill-overdue,
-.status-pill-no-buy {
+.status-pill-no-buy,
+.status-pill-do-not-purchase-invoice,
+.status-pill-forfeited {
   border-color: rgba(220, 38, 38, 0.35);
   color: #991b1b;
   background: #fee2e2;
@@ -706,33 +712,39 @@
 
 .dark .status-pill-rejected,
 .dark .status-pill-overdue,
-.dark .status-pill-no-buy {
+.dark .status-pill-no-buy,
+.dark .status-pill-do-not-purchase-invoice,
+.dark .status-pill-forfeited {
   border-color: rgba(248, 113, 113, 0.35);
   color: #fca5a5;
   background: rgba(239, 68, 68, 0.16);
 }
 
 .status-pill-pending,
-.status-pill-not-checked {
+.status-pill-not-checked,
+.status-pill-held {
   border-color: rgba(217, 119, 6, 0.38);
   color: #92400e;
   background: #fef3c7;
 }
 
 .dark .status-pill-pending,
-.dark .status-pill-not-checked {
+.dark .status-pill-not-checked,
+.dark .status-pill-held {
   border-color: rgba(251, 191, 36, 0.35);
   color: #fcd34d;
   background: rgba(245, 158, 11, 0.16);
 }
 
-.status-pill-closed {
+.status-pill-closed,
+.status-pill-not-applicable {
   border-color: rgba(3, 105, 161, 0.32);
   color: #075985;
   background: #e0f2fe;
 }
 
-.dark .status-pill-closed {
+.dark .status-pill-closed,
+.dark .status-pill-not-applicable {
   border-color: rgba(56, 189, 248, 0.35);
   color: #7dd3fc;
   background: rgba(56, 189, 248, 0.16);

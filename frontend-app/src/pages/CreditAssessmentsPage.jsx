@@ -15,6 +15,27 @@ const apiErrorMessage = (error, fallback) =>
     || error.response?.data?.message
     || fallback;
 
+const normalizeDecisionValue = (value) => {
+    if (value === "BUY") return "PURCHASE_INVOICE";
+    if (value === "NO_BUY") return "DO_NOT_PURCHASE_INVOICE";
+    return value || "";
+};
+
+const formatDecisionLabel = (value) => {
+    const normalized = normalizeDecisionValue(value);
+    if (normalized === "PURCHASE_INVOICE") return "Purchase Invoice";
+    if (normalized === "DO_NOT_PURCHASE_INVOICE") return "Do Not Purchase Invoice";
+    return value || "—";
+};
+
+const riskTierLabel = (numericScore) => {
+    const s = Number(numericScore);
+    if (!Number.isFinite(s) || s <= 0) return "";
+    if (s >= 80) return "Low Risk (Tier A)";
+    if (s >= 55) return "Moderate Risk (Tier B)";
+    return "High Risk (Tier C)";
+};
+
 function CreditAssessmentsPage() {
     const { t } = useLanguage();
 
@@ -87,8 +108,8 @@ function CreditAssessmentsPage() {
         }
 
         const numericScore = Number(score);
-        if (!score || !Number.isFinite(numericScore) || numericScore <= 0) {
-            showFeedback("error", t("Score is required and must be positive"));
+        if (!score || !Number.isFinite(numericScore) || numericScore < 1 || numericScore > 100) {
+            showFeedback("error", t("Score must be between 1 and 100"));
             return;
         }
 
@@ -158,7 +179,7 @@ function CreditAssessmentsPage() {
         setEditingId(assessment.id);
         setScore(String(assessment.score || ""));
         setRemarks(assessment.remarks || "");
-        setDecision(assessment.decision || "");
+        setDecision(normalizeDecisionValue(assessment.decision));
         setSelectedCompany(assessment.company?.id || "");
         setFeedback({ type: "", message: "" });
         setIsModalOpen(true);
@@ -179,7 +200,7 @@ function CreditAssessmentsPage() {
             <ModuleIntro
                 eyebrow="RISK REVIEW"
                 title="Credit Assessments"
-                description="Record a company’s credit score, analyst rationale, and BUY or NO BUY decision. Assessments give factoring teams a documented risk signal to review alongside invoice and deal details."
+                description="Record a company’s credit score, analyst rationale, and Purchase Invoice or Do Not Purchase Invoice decision. Assessments give factoring teams a documented risk signal to review alongside invoice and deal details."
             />
 
             <div className="module-actions" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "12px" }}>
@@ -204,7 +225,7 @@ function CreditAssessmentsPage() {
                         assessment.company?.companyName || assessment.company?.tradeName || "—",
                         assessment.score,
                         assessment.remarks,
-                        assessment.decision
+                        t(formatDecisionLabel(assessment.decision))
                     ])}
                 />
             </div>
@@ -229,7 +250,7 @@ function CreditAssessmentsPage() {
                         <div className="modal-header">
                             <div>
                                 <h3>{editingId ? t("Update Assessment") : t("Record Assessment")}</h3>
-                                <p>{t("Record a company’s credit score, analyst rationale, and BUY or NO BUY decision.")}</p>
+                                <p>{t("Record a company’s credit score, analyst rationale, and Purchase Invoice or Do Not Purchase Invoice decision.")}</p>
                             </div>
                             <button
                                 type="button"
@@ -283,8 +304,8 @@ function CreditAssessmentsPage() {
                                             required
                                         >
                                             <option value="">{t("Select Decision")}</option>
-                                            <option value="BUY">{t("BUY")}</option>
-                                            <option value="NO_BUY">{t("NO BUY")}</option>
+                                            <option value="PURCHASE_INVOICE">{t("Purchase Invoice")}</option>
+                                            <option value="DO_NOT_PURCHASE_INVOICE">{t("Do Not Purchase Invoice")}</option>
                                         </select>
                                     </label>
 
@@ -345,12 +366,19 @@ function CreditAssessmentsPage() {
                                     <strong>{assessment.company?.companyName || assessment.company?.tradeName || "—"}</strong>
                                 </td>
                                 <td>
-                                    <span style={{ fontWeight: 700 }}>{assessment.score}</span> / 100
+                                    <div style={{ display: "grid", gap: "3px" }}>
+                                        <span><strong style={{ fontWeight: 700 }}>{assessment.score}</strong> / 100</span>
+                                        {riskTierLabel(assessment.score) && (
+                                            <small style={{ color: "var(--text-muted)", fontSize: "11px" }}>
+                                                {t(riskTierLabel(assessment.score))}
+                                            </small>
+                                        )}
+                                    </div>
                                 </td>
                                 <td>{assessment.remarks || "—"}</td>
                                 <td>
-                                    <span className={`status-pill status-pill-${String(assessment.decision || "").toLowerCase().replaceAll("_", "-").replaceAll(" ", "-")}`}>
-                                        {t(assessment.decision)}
+                                    <span className={`status-pill status-pill-${String(normalizeDecisionValue(assessment.decision)).toLowerCase().replaceAll("_", "-").replaceAll(" ", "-")}`}>
+                                        {t(formatDecisionLabel(assessment.decision))}
                                     </span>
                                 </td>
                                 <td>

@@ -6,7 +6,8 @@ import {
     getDeals,
     createDeal,
     updateDeal,
-    deleteDeal
+    deleteDeal,
+    releaseDealReserve
 } from "../services/factoringDealService";
 import {
     getPricingRules,
@@ -15,12 +16,33 @@ import {
 import ModuleIntro from "../components/ModuleIntro";
 import CsvExportButton from "../components/CsvExportButton";
 import { useLanguage } from "../context/LanguageContext";
+import { useAuth } from "../context/useAuth";
 
 const money = (value) => Number(value || 0).toFixed(2);
 const apiErrorMessage = (error, fallback) =>
     error.response?.data?.detail
     || error.response?.data?.message
     || fallback;
+
+const normalizeDecision = (decision) => {
+    if (decision === "BUY") return "PURCHASE_INVOICE";
+    if (decision === "NO_BUY") return "DO_NOT_PURCHASE_INVOICE";
+    return decision;
+};
+
+const formatDecisionLabel = (decision) => {
+    const normalized = normalizeDecision(decision);
+    if (normalized === "PURCHASE_INVOICE") return "Purchase Invoice";
+    if (normalized === "DO_NOT_PURCHASE_INVOICE") return "Do Not Purchase Invoice";
+    return decision;
+};
+
+const riskTierLabel = (score) => {
+    const num = Number(score || 0);
+    if (num >= 80) return "Low Risk (Tier A)";
+    if (num >= 55) return "Moderate Risk (Tier B)";
+    return "High Risk (Tier C)";
+};
 
 const percentageAmount = (amount, rate) => {
     const numericRate = Number(rate);
@@ -36,6 +58,7 @@ const getRuleFeeRate = (rule) =>
 
 function FactoringDealsPage() {
     const { t } = useLanguage();
+    const { user } = useAuth();
 
     const [deals, setDeals] = useState([]);
     const [invoices, setInvoices] = useState([]);
@@ -53,6 +76,7 @@ function FactoringDealsPage() {
 
     const [editingId, setEditingId] = useState(null);
     const [deletingId, setDeletingId] = useState(null);
+    const [releasingId, setReleasingId] = useState(null);
     const [errorMessage, setErrorMessage] = useState("");
     const [successMessage, setSuccessMessage] = useState("");
     const [saving, setSaving] = useState(false);
@@ -98,11 +122,15 @@ function FactoringDealsPage() {
         const remainingLimit = creditLimit !== null ? Math.max(0, creditLimit - currentUtilized) : null;
         const todayStr = new Date().toISOString().slice(0, 10);
         const isPastDue = Boolean(selectedInvoiceDetails.dueDate && selectedInvoiceDetails.dueDate < todayStr);
+        const normalizedDecision = normalizeDecision(latestAssessment?.decision);
+        const isDeclined = normalizedDecision === "DO_NOT_PURCHASE_INVOICE";
         return {
             verificationStatus: selectedInvoiceDetails.verificationStatus || "NOT_CHECKED",
             dueDate: selectedInvoiceDetails.dueDate || "—",
             isPastDue,
             latestAssessment,
+            normalizedDecision,
+            isDeclined,
             creditLimit,
             currentUtilized,
             remainingLimit
@@ -335,6 +363,24 @@ function FactoringDealsPage() {
         }
     };
 
+    const handleReleaseReserve = async (deal) => {
+        try {
+            setReleasingId(deal.id);
+            setErrorMessage("");
+            const updated = await releaseDealReserve(deal.id);
+            setDeals((prev) => prev.map((d) => (d.id === deal.id ? updated : d)));
+            setViewingDeal(updated);
+            setSuccessMessage(t("Reserve released successfully."));
+            setTimeout(() => setSuccessMessage(""), 4000);
+        } catch (error) {
+            setErrorMessage(
+                apiErrorMessage(error, t("Could not release the holdback reserve."))
+            );
+        } finally {
+            setReleasingId(null);
+        }
+    };
+
     const clearForm = () => {
         setEditingId(null);
         setSelectedInvoice("");
@@ -403,7 +449,8 @@ function FactoringDealsPage() {
                         t("Fee"),
                         t("Net Disbursement"),
                         t("Recourse Type"),
-                        t("Status")
+                        t("Status"),
+                        t("Reserve Status")
                     ]}
                     rows={deals.map((deal) => [
                         deal.invoice?.invoiceNumber,
@@ -416,7 +463,8 @@ function FactoringDealsPage() {
                         deal.fee,
                         deal.netDisbursement,
                         deal.recourseType || "RECOURSE",
-                        deal.status
+                        deal.status,
+                        deal.reserveStatus || (Number(deal.reserveAmount || 0) > 0 ? "HELD" : "NOT_APPLICABLE")
                     ])}
                 />
             </div>
@@ -584,7 +632,7 @@ function FactoringDealsPage() {
                                 </div>
 
                                 {selectedUnderwriting && (
-                                    <div className={`underwriting-banner ${selectedUnderwriting.isPastDue || selectedUnderwriting.verificationStatus === "REJECTED" || selectedUnderwriting.latestAssessment?.decision === "NO_BUY" ? "is-warning" : ""}`}>
+                                    <div className={`underwriting-banner ${selectedUnderwriting.isPastDue || selectedUnderwriting.verificationStatus === "REJECTED" || selectedUnderwriting.isDeclined ? "is-warning" : ""}`}>
                                         <div className="underwriting-banner-title">
                                             <strong>{t("Underwriting Snapshot")}</strong>
                                             <span className={`status-pill status-pill-${String(selectedUnderwriting.verificationStatus).toLowerCase().replaceAll("_", "-")}`}>
@@ -599,7 +647,7 @@ function FactoringDealsPage() {
                                             <span>
                                                 <strong>{t("Credit Score")}:</strong>{" "}
                                                 {selectedUnderwriting.latestAssessment
-                                                    ? `${selectedUnderwriting.latestAssessment.score}/100 (${t(selectedUnderwriting.latestAssessment.decision)})`
+                                                    ? `${selectedUnderwriting.latestAssessment.score}/100 (${t(formatDecisionLabel(selectedUnderwriting.normalizedDecision))} · ${t(riskTierLabel(selectedUnderwriting.latestAssessment.score))})`
                                                     : t("Not assessed")}
                                             </span>
                                             <span>
@@ -650,6 +698,7 @@ function FactoringDealsPage() {
                             <th>{t("Fee")}</th>
                             <th>{t("Net Disbursement")}</th>
                             <th>{t("Status")}</th>
+                            <th>{t("Reserve Status")}</th>
                             <th>{t("Actions")}</th>
                         </tr>
                     </thead>
@@ -698,6 +747,17 @@ function FactoringDealsPage() {
                                         {t(deal.status)}
                                     </span>
                                 </td>
+                                <td>
+                                    {(() => {
+                                        const resStatus = deal.reserveStatus
+                                            || (Number(deal.reserveAmount || 0) > 0 ? "HELD" : "NOT_APPLICABLE");
+                                        return (
+                                            <span className={`status-pill status-pill-${String(resStatus).toLowerCase().replaceAll("_", "-")}`}>
+                                                {t(resStatus)}
+                                            </span>
+                                        );
+                                    })()}
+                                </td>
                                 <td onClick={(e) => e.stopPropagation()}>
                                     <div className="table-row-actions">
                                         <button
@@ -728,7 +788,7 @@ function FactoringDealsPage() {
                         ))}
                         {deals.length === 0 && (
                             <tr>
-                                <td className="table-empty-state" colSpan="8">
+                                <td className="table-empty-state" colSpan="9">
                                     {t("No factoring deals found.")}
                                 </td>
                             </tr>
@@ -895,6 +955,30 @@ function FactoringDealsPage() {
                                         {viewingDeal.disbursedBy || viewingDeal.approvedBy || "—"}
                                     </span>
                                 </div>
+                                <div>
+                                    <span style={{ color: "var(--text-muted)", display: "block", fontSize: "11px", fontWeight: 700 }}>
+                                        {t("Reserve Status")}
+                                    </span>
+                                    {(() => {
+                                        const resStatus = viewingDeal.reserveStatus
+                                            || (Number(viewingDeal.reserveAmount || 0) > 0 ? "HELD" : "NOT_APPLICABLE");
+                                        return (
+                                            <span className={`status-pill status-pill-${String(resStatus).toLowerCase().replaceAll("_", "-")}`} style={{ display: "inline-block", marginTop: "4px" }}>
+                                                {t(resStatus)}
+                                            </span>
+                                        );
+                                    })()}
+                                </div>
+                                {viewingDeal.reserveReleasedAt && (
+                                    <div>
+                                        <span style={{ color: "var(--text-muted)", display: "block", fontSize: "11px", fontWeight: 700 }}>
+                                            {t("Reserve Released")}
+                                        </span>
+                                        <span style={{ fontWeight: 650 }}>
+                                            {money(viewingDeal.reserveReleasedAmount ?? viewingDeal.reserveAmount)} {t("ETB")}
+                                        </span>
+                                    </div>
+                                )}
                             </div>
                         </div>
 
@@ -913,6 +997,19 @@ function FactoringDealsPage() {
                             >
                                 {t("Print Settlement")}
                             </button>
+                            {(user?.role === "ADMIN" || user?.role === "FINANCE_OFFICER")
+                                && viewingDeal.status === "CLOSED"
+                                && (viewingDeal.reserveStatus || (Number(viewingDeal.reserveAmount || 0) > 0 ? "HELD" : "NOT_APPLICABLE")) === "HELD"
+                                && Number(viewingDeal.reserveAmount || 0) > 0 && (
+                                    <button
+                                        type="button"
+                                        className="button button-primary"
+                                        disabled={releasingId === viewingDeal.id}
+                                        onClick={() => handleReleaseReserve(viewingDeal)}
+                                    >
+                                        {releasingId === viewingDeal.id ? t("Releasing…") : t("Release Reserve")}
+                                    </button>
+                            )}
                             <button
                                 type="button"
                                 onClick={() => {

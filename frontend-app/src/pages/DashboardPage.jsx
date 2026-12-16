@@ -310,6 +310,32 @@ function DashboardPage() {
                             </strong>
                             <span className="stat-description">{t("Approved & disbursed deal fees")}</span>
                         </div>
+                        <div className="stat-card stat-card-compact">
+                            <div className="stat-icon tone-amber">
+                                <AppIcon name="factoring" />
+                            </div>
+                            <span className="stat-label">{t("Holdback Reserve Held")}</span>
+                            <strong className="stat-value stat-value-amount">
+                                {Number(portfolio.totalReserveHeld || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                            </strong>
+                            <span className="stat-description">{t("Reserves awaiting deal closure")}</span>
+                        </div>
+                        <div className="stat-card stat-card-compact">
+                            <div className="stat-icon tone-blue">
+                                <AppIcon name="companies" />
+                            </div>
+                            <span className="stat-label">{t("Top Debtor Concentration")}</span>
+                            <strong className="stat-value stat-value-amount">
+                                {portfolio.topDebtorName
+                                    ? `${Number(portfolio.topDebtorSharePercent || 0).toFixed(1)}%`
+                                    : "0.0%"}
+                            </strong>
+                            <span className="stat-description">
+                                {portfolio.topDebtorName
+                                    ? `${portfolio.topDebtorName} (${Number(portfolio.topDebtorExposure || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${t("ETB")})`
+                                    : t("No open debtor exposure")}
+                            </span>
+                        </div>
                     </div>
 
                     <div className="attention-grid">

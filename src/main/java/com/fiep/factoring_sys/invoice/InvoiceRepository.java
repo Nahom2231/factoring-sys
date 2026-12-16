@@ -12,4 +12,8 @@ public interface InvoiceRepository
             Collection<InvoiceVerificationStatus> verificationStatuses);
 
     boolean existsByDocumentHashAndIdNot(String documentHash, UUID id);
+
+    boolean existsByInvoiceNumberIgnoreCase(String invoiceNumber);
+
+    boolean existsByInvoiceNumberIgnoreCaseAndIdNot(String invoiceNumber, UUID id);
 }

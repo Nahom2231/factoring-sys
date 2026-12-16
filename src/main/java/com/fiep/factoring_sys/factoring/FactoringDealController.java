@@ -52,6 +52,12 @@ public class FactoringDealController {
     return service.updateDeal(id, deal);
 }
 
+    @PostMapping("/{id}/release-reserve")
+    @PreAuthorize("hasRole('FINANCE_OFFICER') or hasRole('ADMIN')")
+    public FactoringDeal releaseReserve(@PathVariable UUID id) {
+        return service.releaseReserve(id);
+    }
+
    @DeleteMapping("/{id}")
    @PreAuthorize(
     "hasRole('FACTORING_OFFICER') or hasRole('FINANCE_OFFICER') or hasRole('ADMIN')"

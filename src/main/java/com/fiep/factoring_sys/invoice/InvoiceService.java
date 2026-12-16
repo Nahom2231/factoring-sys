@@ -2,8 +2,10 @@ package com.fiep.factoring_sys.invoice;
 
 import com.fiep.factoring_sys.factoring.FactoringDealRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 import com.fiep.factoring_sys.exception.ResourceNotFoundException;
 
@@ -33,6 +35,13 @@ public class InvoiceService {
     public Invoice createInvoice(
             Invoice invoice) {
 
+        String invoiceNumber = invoice.getInvoiceNumber() != null ? invoice.getInvoiceNumber().trim() : "";
+        if (!invoiceNumber.isEmpty() && invoiceRepository.existsByInvoiceNumberIgnoreCase(invoiceNumber)) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "An invoice with this invoice number already exists.");
+        }
+        invoice.setInvoiceNumber(invoiceNumber);
         invoice.syncLegacyAndNewFields();
         invoice.setStatus(
                 InvoiceStatus.SUBMITTED);
@@ -51,7 +60,13 @@ public class InvoiceService {
 
     public Invoice updateInvoice(UUID id, Invoice updatedInvoice) {
         Invoice invoice = getInvoiceById(id);
-        invoice.setInvoiceNumber(updatedInvoice.getInvoiceNumber());
+        String invoiceNumber = updatedInvoice.getInvoiceNumber() != null ? updatedInvoice.getInvoiceNumber().trim() : "";
+        if (!invoiceNumber.isEmpty() && invoiceRepository.existsByInvoiceNumberIgnoreCaseAndIdNot(invoiceNumber, id)) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "An invoice with this invoice number already exists.");
+        }
+        invoice.setInvoiceNumber(invoiceNumber);
         invoice.setBuyerName(updatedInvoice.getBuyerName());
         invoice.setShipperName(updatedInvoice.getShipperName());
         invoice.setShipper(updatedInvoice.getShipper());

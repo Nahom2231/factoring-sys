@@ -44,6 +44,16 @@ public class FactoringDeal {
     @Column(name = "recourse_type")
     private RecourseType recourseType = RecourseType.RECOURSE;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "reserve_status")
+    private ReserveStatus reserveStatus;
+
+    @Column(name = "reserve_released_amount")
+    private BigDecimal reserveReleasedAmount;
+
+    @Column(name = "reserve_released_at")
+    private LocalDateTime reserveReleasedAt;
+
     @Column(name = "created_by")
     private String createdBy;
 
@@ -160,6 +170,37 @@ public class FactoringDeal {
 
     public void setRecourseType(RecourseType recourseType) {
         this.recourseType = recourseType != null ? recourseType : RecourseType.RECOURSE;
+    }
+
+    public ReserveStatus getReserveStatus() {
+        if (reserveStatus != null) {
+            return reserveStatus;
+        }
+        BigDecimal reserve = getReserveAmount();
+        if (reserve == null || reserve.signum() <= 0) {
+            return ReserveStatus.NOT_APPLICABLE;
+        }
+        return ReserveStatus.HELD;
+    }
+
+    public void setReserveStatus(ReserveStatus reserveStatus) {
+        this.reserveStatus = reserveStatus;
+    }
+
+    public BigDecimal getReserveReleasedAmount() {
+        return reserveReleasedAmount;
+    }
+
+    public void setReserveReleasedAmount(BigDecimal reserveReleasedAmount) {
+        this.reserveReleasedAmount = reserveReleasedAmount;
+    }
+
+    public LocalDateTime getReserveReleasedAt() {
+        return reserveReleasedAt;
+    }
+
+    public void setReserveReleasedAt(LocalDateTime reserveReleasedAt) {
+        this.reserveReleasedAt = reserveReleasedAt;
     }
 
     public String getCreatedBy() {

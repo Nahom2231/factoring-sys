@@ -74,9 +74,17 @@ const amTranslations = {
     "VERIFIED": "ተረጋግጧል",
     "REJECTED": "ውድቅ ተደርጓል",
     "NOT_CHECKED": "አልተመረመረም",
-    "BUY": "ግዛ",
-    "NO_BUY": "አትግዛ",
-    "NO BUY": "አትግዛ",
+    "BUY": "ደረሰኝ ግዛ",
+    "NO_BUY": "ደረሰኝ አትግዛ",
+    "NO BUY": "ደረሰኝ አትግዛ",
+    "PURCHASE_INVOICE": "ደረሰኝ ግዛ",
+    "DO_NOT_PURCHASE_INVOICE": "ደረሰኝ አትግዛ",
+    "Purchase Invoice": "ደረሰኝ ግዛ",
+    "Do Not Purchase Invoice": "ደረሰኝ አትግዛ",
+    "HELD": "ተይዟል",
+    "RELEASED": "ተለቋል",
+    "FORFEITED": "ተወርሷል",
+    "NOT_APPLICABLE": "አይመለከትም",
     "ALL": "ሁሉም",
     "Never": "በፍጹም",
     "Edit": "አርትዕ",
@@ -275,7 +283,7 @@ const amTranslations = {
     "Manage the businesses whose invoices and credit activity are handled in FIEP. Company records provide the identity and contact details used across the workflow.": "በFIEP ውስጥ ደረሰኞቻቸውና የብድር እንቅስቃሴያቸው የሚተዳደር ድርጅቶችን ያስተዳድሩ። የድርጅት መዝገቦች በሂደቱ ውስጥ የሚጠቀሙትን መለያ እና የመገናኛ መረጃ ይይዛሉ።",
     "RISK REVIEW": "የአደጋ ግምገማ",
     "Credit Assessments": "የብድር ግምገማዎች",
-    "Record a company’s credit score, analyst rationale, and BUY or NO BUY decision. Assessments give factoring teams a documented risk signal to review alongside invoice and deal details.": "የድርጅትን የብድር ነጥብ፣ የተንታኙን ምክንያት እና የግዛ/አትግዛ ውሳኔ ይመዝግቡ። ግምገማዎች ለፋክተሪንግ ቡድኖች ከደረሰኝና ከውል ዝርዝሮች ጋር የሚመለከቱትን የአደጋ መረጃ ያቀርባሉ።",
+    "Record a company’s credit score, analyst rationale, and Purchase Invoice or Do Not Purchase Invoice decision. Assessments give factoring teams a documented risk signal to review alongside invoice and deal details.": "የድርጅትን የብድር ነጥብ፣ የተንታኙን ምክንያት እና የደረሰኝ ግዛ ወይም ደረሰኝ አትግዛ ውሳኔ ይመዝግቡ። ግምገማዎች ለፋክተሪንግ ቡድኖች ከደረሰኝና ከውል ዝርዝሮች ጋር የሚመለከቱትን የአደጋ መረጃ ያቀርባሉ።",
     "Select a company": "ድርጅት ይምረጡ",
     "No companies available. Ask an Admin to add a company before creating an assessment.": "ምንም ድርጅት የለም። ግምገማ ከመፍጠርዎ በፊት አስተዳዳሪ ድርጅት እንዲጨምር ይጠይቁ።",
     "Select the company this credit assessment reviews.": "ይህ የብድር ግምገማ የሚመለከተውን ድርጅት ይምረጡ።",
@@ -598,7 +606,7 @@ const amTranslations = {
     "No companies matching your search.": "ከፍለጋዎ ጋር የሚዛመድ ኩባንያ አልተገኘም።",
     "Could not load credit assessments.": "የብድር ግምገማዎችን መጫን አልተቻለም።",
     "Could not save the credit assessment.": "የብድር ግምገማውን ማስቀመጥ አልተቻለም።",
-    "Record a company’s credit score, analyst rationale, and BUY or NO BUY decision.": "የኩባንያውን የብድር ነጥብ፣ የባለሙያ ማብራሪያ እና BUY ወይም NO BUY ውሳኔ ይመዝግቡ።",
+    "Record a company’s credit score, analyst rationale, and Purchase Invoice or Do Not Purchase Invoice decision.": "የኩባንያውን የብድር ነጥብ፣ የባለሙያ ማብራሪያ እና ደረሰኝ ግዛ ወይም ደረሰኝ አትግዛ ውሳኔ ይመዝግቡ።",
     "e.g. 85": "ምሳሌ 85",
     "Analyst notes, financial standing, or factoring risk rationale": "የባለሙያ ማስታወሻ፣ የፋይናንስ አቋም ወይም የፋክተሪንግ ስጋት ምክንያት",
     "Rule Name is required": "የህግ ስም ያስፈልጋል",
@@ -630,7 +638,26 @@ const amTranslations = {
     "AUTO-CLOSE DEAL": "ውሉ በራሱ ተዘጋ",
     "No document has been uploaded.": "ምንም ሰነድ አልተጫነም።",
     "Document file is no longer available on the server.": "የሰነዱ ፋይል በሰርቨሩ ላይ አይገኝም።",
-    "Could not load the uploaded document.": "የተጫነውን ሰነድ መጫን አልተቻለም።"
+    "Could not load the uploaded document.": "የተጫነውን ሰነድ መጫን አልተቻለም።",
+    "Score must be between 1 and 100": "ነጥቡ በ1 እና 100 መካከል መሆን አለበት",
+    "Low Risk (Tier A)": "ዝቅተኛ ስጋት (ደረጃ A)",
+    "Moderate Risk (Tier B)": "መካከለኛ ስጋት (ደረጃ B)",
+    "High Risk (Tier C)": "ከፍተኛ ስጋት (ደረጃ C)",
+    "Reserve Status": "የተያዥ ሁኔታ",
+    "Release Reserve": "ተያዥ ልቀቅ",
+    "Reserve Released": "ተያዥ ተለቋል",
+    "Releasing…": "በመልቀቅ ላይ…",
+    "Reserve released successfully.": "ተያዥ መጠባበቂያው በተሳካ ሁኔታ ተለቋል።",
+    "Could not release the holdback reserve.": "ተያዥ መጠባበቂያውን መልቀቅ አልተቻለም።",
+    "Holdback Reserve Held": "የተያዘ መጠባበቂያ",
+    "Reserves awaiting deal closure": "የውል መዘጋትን የሚጠብቁ ተያዦች",
+    "Top Debtor Concentration": "ከፍተኛው የባለዕዳ ክምችት",
+    "No open debtor exposure": "ክፍት የባለዕዳ ተጋላጭነት የለም",
+    "An invoice with this invoice number already exists.": "በዚህ የደረሰኝ ቁጥር የተመዘገበ ደረሰኝ ቀድሞውኑ አለ።",
+    "Reserve can only be released after the factoring deal is closed.": "ተያዥ መጠባበቂያ ሊለቀቅ የሚችለው የፋክተሪንግ ውሉ ከተዘጋ በኋላ ብቻ ነው።",
+    "This factoring deal does not have a holdback reserve.": "ይህ የፋክተሪንግ ውል ተያዥ መጠባበቂያ የለውም።",
+    "Holdback reserve has already been released.": "ተያዥ መጠባበቂያው ቀድሞውኑ ተለቋል።",
+    "DELETE CREDIT ASSESSMENT": "የብድር ግምገማ ሰረዘ"
 };
 
 const omTranslations = {
@@ -706,9 +733,17 @@ const omTranslations = {
     "VERIFIED": "MIRKANAA'EERA",
     "REJECTED": "DIDAMEERA",
     "NOT_CHECKED": "HIN SAKATTA'AMNE",
-    "BUY": "BITI",
-    "NO_BUY": "HIN BITIN",
-    "NO BUY": "HIN BITIN",
+    "BUY": "Nagahee Biti",
+    "NO_BUY": "Nagahee Hin Bitin",
+    "NO BUY": "Nagahee Hin Bitin",
+    "PURCHASE_INVOICE": "Nagahee Biti",
+    "DO_NOT_PURCHASE_INVOICE": "Nagahee Hin Bitin",
+    "Purchase Invoice": "Nagahee Biti",
+    "Do Not Purchase Invoice": "Nagahee Hin Bitin",
+    "HELD": "QABAMEERA",
+    "RELEASED": "GADILAKKIFAMEERA",
+    "FORFEITED": "MURTAA'EE HAFEERA",
+    "NOT_APPLICABLE": "HIN ILALLATU",
     "ALL": "HUNDA",
     "Never": "Gonkumaa",
     "Edit": "Gulaali",
@@ -907,7 +942,7 @@ const omTranslations = {
     "Manage the businesses whose invoices and credit activity are handled in FIEP. Company records provide the identity and contact details used across the workflow.": "Dhaabbilee nagaheewwanii fi sochiin liqii isaanii FIEP keessatti hoogganaman bulchaa.",
     "RISK REVIEW": "ILAALCHA BALAA",
     "Credit Assessments": "Madaalliiwwan Liqii",
-    "Record a company’s credit score, analyst rationale, and BUY or NO BUY decision. Assessments give factoring teams a documented risk signal to review alongside invoice and deal details.": "Qabxii liqii dhaabbataa, sababa xiinxalaa fi murtoo BITI ykn HIN BITIN galmeessaa.",
+    "Record a company’s credit score, analyst rationale, and Purchase Invoice or Do Not Purchase Invoice decision. Assessments give factoring teams a documented risk signal to review alongside invoice and deal details.": "Qabxii liqii dhaabbataa, sababa xiinxalaa fi murtoo Nagahee Biti ykn Nagahee Hin Bitin galmeessaa. Madaalliin garee faaktariingiitiif mallattoo sodaa galmaa'e nagahee fi waliigaltee waliin ilaaluf gargaara.",
     "Select a company": "Dhaabbata filadhu",
     "No companies available. Ask an Admin to add a company before creating an assessment.": "Dhaabbanni hin jiru. Madaallii uumuun dura Bulchaan dhaabbata akka dabalu gaafadhaa.",
     "Select the company this credit assessment reviews.": "Dhaabbata madaalliin liqii kun ilaalu filadhaa.",
@@ -1230,7 +1265,7 @@ const omTranslations = {
     "No companies matching your search.": "Dhaabbanni barbaacha keessaniin walsimu hin argamne.",
     "Could not load credit assessments.": "Madaallii liqii fe'uun hin danda'amne.",
     "Could not save the credit assessment.": "Madaallii liqii olkaawuun hin danda'amne.",
-    "Record a company’s credit score, analyst rationale, and BUY or NO BUY decision.": "Qabxii liqii dhaabbataa, sababa ogeessaa fi murtoo BUY ykn NO BUY galmeessaa.",
+    "Record a company’s credit score, analyst rationale, and Purchase Invoice or Do Not Purchase Invoice decision.": "Qabxii liqii dhaabbataa, sababa ogeessaa fi murtoo Nagahee Biti ykn Nagahee Hin Bitin galmeessaa.",
     "e.g. 85": "fkn 85",
     "Analyst notes, financial standing, or factoring risk rationale": "Yaada ogeessaa, haala faayinaansii ykn sababa sodaa faaktariingii",
     "Rule Name is required": "Maqaan seeraa barbaachisaadha",
@@ -1262,7 +1297,26 @@ const omTranslations = {
     "AUTO-CLOSE DEAL": "WALIIGALTEE OFUMAAN CUFAME",
     "No document has been uploaded.": "Sanadni tokkoyyuu hin olkaa'amne.",
     "Document file is no longer available on the server.": "Faayiliin sanadaa sarvara irratti hin argamu.",
-    "Could not load the uploaded document.": "Sanada olkaa'ame fe'uun hin danda'amne."
+    "Could not load the uploaded document.": "Sanada olkaa'ame fe'uun hin danda'amne.",
+    "Score must be between 1 and 100": "Qabxiin 1 fi 100 gidduutti ta'uu qaba",
+    "Low Risk (Tier A)": "Sodaa Gadi Aanaa (Sadarkaa A)",
+    "Moderate Risk (Tier B)": "Sodaa Giddu Galeessaa (Sadarkaa B)",
+    "High Risk (Tier C)": "Sodaa Olaanaa (Sadarkaa C)",
+    "Reserve Status": "Haala Maallaqa Qabamee",
+    "Release Reserve": "Maallaqa Qabame Gadilakkisi",
+    "Reserve Released": "Maallaqni Qabame Gadilakkifame",
+    "Releasing…": "Gadilakkisaa jira…",
+    "Reserve released successfully.": "Maallaqni qabame milkaa'inaan gadilakkifameera.",
+    "Could not release the holdback reserve.": "Maallaqa qabame gadilakkisuun hin danda'amne.",
+    "Holdback Reserve Held": "Maallaqa Qabame Hafe",
+    "Reserves awaiting deal closure": "Maallaqa cufiinsa waliigaltee eegu",
+    "Top Debtor Concentration": "Xiyyeeffannoo Kaffalaa Guddaa",
+    "No open debtor exposure": "Saaxilamummaan kaffalaa banaa hin jiru",
+    "An invoice with this invoice number already exists.": "Nagaheen lakkoofsa nagahee kanaan jiru duraan galmaa'eera.",
+    "Reserve can only be released after the factoring deal is closed.": "Maallaqni qabame erga waliigalteen faaktariingii cufamee booda qofa gadilakkifama.",
+    "This factoring deal does not have a holdback reserve.": "Waliigalteen faaktariingii kun maallaqa qabame hin qabu.",
+    "Holdback reserve has already been released.": "Maallaqni qabame duraan gadilakkifameera.",
+    "DELETE CREDIT ASSESSMENT": "MADAALLII LIQII HAQE"
 };
 
 export function LanguageProvider({ children }) {
@@ -1349,11 +1403,27 @@ export function LanguageProvider({ children }) {
                 return `${actionWord} (${statusLabel})`;
             }
 
-            match = text.match(/^Cannot approve or disburse: credit assessment for (.+) is NO_BUY\.$/);
+            match = text.match(/^(CREATE|UPDATE) CREDIT ASSESSMENT \((.+)\)$/);
+            if (match) {
+                const actionWord = match[1] === "CREATE"
+                    ? (language === "om" ? "MADAALLII LIQII UUME" : "የብድር ግምገማ ፈጠረ")
+                    : (language === "om" ? "MADAALLII LIQII HAAROMSE" : "የብድር ግምገማ አዘመነ");
+                const decisionLabel = dict[match[2]] || match[2];
+                return `${actionWord} (${decisionLabel})`;
+            }
+
+            match = text.match(/^RELEASE RESERVE: (.+)$/);
             if (match) {
                 return language === "om"
-                    ? `Mirkaneessuun ykn baasuun hin danda'amu: madaalliin liqii ${match[1]} NO_BUY dha.`
-                    : `ማጽደቅ ወይም መክፈል አይቻልም፡ የ${match[1]} የብድር ግምገማ NO_BUY ነው።`;
+                    ? `MAALLAQNI QABAME GADILAKKIFAME: ${match[1]}`
+                    : `ተያዥ መጠባበቂያ ተለቋል፡ ${match[1]}`;
+            }
+
+            match = text.match(/^Cannot approve or disburse: credit assessment for (.+) is (?:NO_BUY|DO_NOT_PURCHASE_INVOICE|Do Not Purchase Invoice)\.$/);
+            if (match) {
+                return language === "om"
+                    ? `Mirkaneessuun ykn baasuun hin danda'amu: madaalliin liqii ${match[1]} Nagahee Hin Bitin jedhameera.`
+                    : `ማጽደቅ ወይም መክፈል አይቻልም፡ የ${match[1]} የብድር ግምገማ ደረሰኝ አትግዛ ነው።`;
             }
 
             match = text.match(/^Financed amount exceeds credit limit for (.+)\. Remaining limit: (.+)$/);

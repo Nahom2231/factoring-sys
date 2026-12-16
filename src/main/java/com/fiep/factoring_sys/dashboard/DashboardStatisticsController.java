@@ -6,6 +6,7 @@ import com.fiep.factoring_sys.dashboard.DashboardPortfolioSummary.AgingBucket;
 import com.fiep.factoring_sys.factoring.FactoringDeal;
 import com.fiep.factoring_sys.factoring.FactoringDealRepository;
 import com.fiep.factoring_sys.factoring.FactoringStatus;
+import com.fiep.factoring_sys.factoring.ReserveStatus;
 import com.fiep.factoring_sys.invoice.Invoice;
 import com.fiep.factoring_sys.invoice.InvoiceRepository;
 import com.fiep.factoring_sys.invoice.InvoiceVerificationStatus;
@@ -137,6 +138,8 @@ public class DashboardStatisticsController {
         BigDecimal totalFinanced = BigDecimal.ZERO;
         BigDecimal activeFinancedExposure = BigDecimal.ZERO;
         BigDecimal totalFeeEarned = BigDecimal.ZERO;
+        BigDecimal totalReserveHeld = BigDecimal.ZERO;
+        Map<String, BigDecimal> exposureByDebtor = new LinkedHashMap<>();
 
         for (FactoringDeal deal : deals) {
             BigDecimal financed = deal.getFinancedAmount() != null ? deal.getFinancedAmount() : BigDecimal.ZERO;
@@ -144,11 +147,36 @@ public class DashboardStatisticsController {
             totalFinanced = totalFinanced.add(financed);
             if (deal.getStatus() != FactoringStatus.CLOSED) {
                 activeFinancedExposure = activeFinancedExposure.add(financed);
+                Invoice invoice = deal.getInvoice();
+                String debtor = invoice != null
+                        ? (invoice.getShipperName() != null && !invoice.getShipperName().isBlank()
+                                ? invoice.getShipperName().trim()
+                                : (invoice.getBuyerName() != null ? invoice.getBuyerName().trim() : ""))
+                        : "";
+                if (!debtor.isEmpty()) {
+                    exposureByDebtor.merge(debtor, financed, BigDecimal::add);
+                }
             }
             if (deal.getStatus() != FactoringStatus.PENDING) {
                 totalFeeEarned = totalFeeEarned.add(fee);
             }
+            if (deal.getReserveStatus() == ReserveStatus.HELD && deal.getReserveAmount() != null) {
+                totalReserveHeld = totalReserveHeld.add(deal.getReserveAmount());
+            }
         }
+
+        String topDebtorName = null;
+        BigDecimal topDebtorExposure = BigDecimal.ZERO;
+        for (Map.Entry<String, BigDecimal> entry : exposureByDebtor.entrySet()) {
+            if (entry.getValue().compareTo(topDebtorExposure) > 0) {
+                topDebtorExposure = entry.getValue();
+                topDebtorName = entry.getKey();
+            }
+        }
+        BigDecimal topDebtorSharePercent = activeFinancedExposure.signum() > 0 && topDebtorExposure.signum() > 0
+                ? topDebtorExposure.multiply(new BigDecimal("100"))
+                        .divide(activeFinancedExposure, 1, RoundingMode.HALF_UP)
+                : BigDecimal.ZERO;
 
         List<PaymentCollectionItem> collections = paymentService.getCollections();
         BigDecimal totalCollected = BigDecimal.ZERO;
@@ -198,6 +226,10 @@ public class DashboardStatisticsController {
                 totalCollected,
                 outstandingReceivableBalance,
                 collectionRatePercent,
+                totalReserveHeld,
+                topDebtorName,
+                topDebtorExposure,
+                topDebtorSharePercent,
                 new AgingBucket(currentCount, currentAmt),
                 new AgingBucket(d1To30Count, d1To30Amt),
                 new AgingBucket(d31To60Count, d31To60Amt),

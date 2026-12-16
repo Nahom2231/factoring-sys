@@ -60,3 +60,15 @@ export const deleteDeal = async (id) => {
 
     return response.data;
 };
+
+export const releaseDealReserve = async (id) => {
+    const response = await axios.post(
+        `/factoring-deals/${id}/release-reserve`,
+        {},
+        {
+            headers: {
+                Authorization: `Bearer ${getToken()}`
+            }
+        });
+    return response.data;
+};
